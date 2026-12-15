@@ -1,0 +1,477 @@
+/* ============================================================================
+ * APEX VISUAL 1.0 — Pure Visual Parametric CSS Token Skeleton
+ * Version: 1.0.0
+ *
+ * Drop-in zero-framework CSS ontology derived from 5 mathematical root seeds:
+ *   1. --apex-seed-hue         : Brand OKLCH hue angle [0..360]
+ *   2. --apex-seed-contrast-lc : Target APCA perceptual contrast [45..105]
+ *   3. --apex-seed-radius      : Base card corner radius (px)
+ *   4. --apex-seed-space       : Spatial rhythm module (px)
+ *   5. --apex-seed-damping     : 2nd-order spring damping ratio (zeta)
+ *
+ * Includes:
+ *   - Bipolar Light/Dark Physics (Dark Top-Light Relief vs. Light Tinted Paper)
+ *   - Concentric Radius Formula (R_inner = max(0px, R_outer - P_padding))
+ *   - Optical Typography & Tracking Curve
+ *   - 1px Top Specular Highlight Rim
+ *   - Multi-Layer Hue-Tinted Shadows
+ *   - 1px Media Inner Stroke Anti-Melt Protection
+ *   - 3-Tier Visual Density (compact | comfortable | spacious)
+ *   - Full Accessibility Degradation (reduced-motion, high-contrast, forced-colors)
+ * ============================================================================ */
+
+@layer apex.seeds, apex.primitives, apex.semantics, apex.physics, apex.utilities, apex.a11y;
+
+/* ----------------------------------------------------------------------------
+ * 1. FIVE MATHEMATICAL ROOT SEEDS
+ * Override these 5 custom properties at :root to re-derive the entire UI.
+ * ---------------------------------------------------------------------------- */
+@layer apex.seeds {
+  :root {
+    --apex-seed-hue: 252;
+    --apex-seed-contrast-lc: 82;
+    --apex-seed-radius: 12px;
+    --apex-seed-space: 8px;
+    --apex-seed-damping: 0.82;
+
+    /* 3-Tier Visual Density Multiplier (default: comfortable = 1) */
+    --apex-density: 1;
+
+    /* Continuous optical chroma & contrast scaling knobs */
+    --apex-chroma-neutral: 0.009;
+    --apex-chroma-accent: 0.185;
+    --apex-contrast-boost: clamp(0, calc((var(--apex-seed-contrast-lc) - 75) / 100), 0.14);
+
+    /* Harmonized semantic hue angles */
+    --apex-hue-success: 148;
+    --apex-hue-warning: 78;
+    --apex-hue-danger: 25;
+    --apex-hue-info: 242;
+  }
+
+  /* 3-Tier Visual Density Presets */
+  [data-density="compact"]     { --apex-density: 0.78; }
+  [data-density="comfortable"] { --apex-density: 1; }
+  [data-density="spacious"]    { --apex-density: 1.25; }
+}
+
+/* ----------------------------------------------------------------------------
+ * 2. SPATIAL RHYTHM, CONCENTRIC RADII & OPTICAL TYPOGRAPHY PRIMITIVES
+ * ---------------------------------------------------------------------------- */
+@layer apex.primitives {
+  :root {
+    /* Density-aware spatial module */
+    --apex-u: calc(var(--apex-seed-space) * var(--apex-density));
+
+    --apex-space-0: 0px;
+    --apex-space-0_5: calc(var(--apex-u) * 0.5);
+    --apex-space-1: calc(var(--apex-u) * 1);
+    --apex-space-1_5: calc(var(--apex-u) * 1.5);
+    --apex-space-2: calc(var(--apex-u) * 2);
+    --apex-space-3: calc(var(--apex-u) * 3);
+    --apex-space-4: calc(var(--apex-u) * 4);
+    --apex-space-6: calc(var(--apex-u) * 6);
+    --apex-space-8: calc(var(--apex-u) * 8);
+    --apex-space-12: calc(var(--apex-u) * 12);
+
+    /* Structural padding references used by the concentric radius law */
+    --apex-pad-shell: var(--apex-space-2);
+    --apex-pad-card: var(--apex-space-2);
+    --apex-pad-control: calc(var(--apex-u) * 0.75);
+    --apex-pad-chip: var(--apex-space-0_5);
+
+    /* Concentric Radius Ladder: R_inner = max(0px, R_outer - P_padding) */
+    --apex-radius-none: 0px;
+    --apex-radius-shell: calc(var(--apex-seed-radius) * 1.5);
+    --apex-radius-card: var(--apex-seed-radius);
+    --apex-radius-nested: max(0px, calc(var(--apex-radius-shell) - var(--apex-pad-shell)));
+    --apex-radius-control: max(0px, calc(var(--apex-radius-card) - var(--apex-pad-control)));
+    --apex-radius-chip: max(0px, calc(var(--apex-radius-control) - var(--apex-pad-chip)));
+    --apex-radius-micro: max(0px, calc(var(--apex-radius-chip) * 0.5));
+    --apex-radius-pill: 9999px;
+
+    /* Interactive control heights scaled by density */
+    --apex-control-sm: calc(var(--apex-u) * 3.5);
+    --apex-control-md: calc(var(--apex-u) * 4.5);
+    --apex-control-lg: calc(var(--apex-u) * 5.5);
+
+    /* Typography Font Stacks */
+    --apex-font-sans: "Inter Variable", "SF Pro Display", "Segoe UI", system-ui, -apple-system, sans-serif;
+    --apex-font-serif: "Newsreader", "Instrument Serif", Georgia, "Times New Roman", serif;
+    --apex-font-mono: "JetBrains Mono Variable", "SF Mono", ui-monospace, SFMono-Regular, monospace;
+
+    /* Modular Fluid Type Scale */
+    --apex-text-micro: clamp(0.6875rem, 0.66rem + 0.12vw, 0.75rem);
+    --apex-text-caption: clamp(0.75rem, 0.72rem + 0.15vw, 0.8125rem);
+    --apex-text-body-sm: clamp(0.84375rem, 0.82rem + 0.15vw, 0.875rem);
+    --apex-text-body: clamp(0.9375rem, 0.91rem + 0.18vw, 1rem);
+    --apex-text-lead: clamp(1.0625rem, 1rem + 0.3vw, 1.1875rem);
+    --apex-text-h3: clamp(1.25rem, 1.14rem + 0.55vw, 1.5rem);
+    --apex-text-h2: clamp(1.5625rem, 1.38rem + 0.9vw, 2rem);
+    --apex-text-h1: clamp(2rem, 1.65rem + 1.75vw, 2.875rem);
+    --apex-text-display: clamp(2.625rem, 2.05rem + 2.85vw, 4.25rem);
+
+    /* Optical Tracking Curve (tightens at display, opens at micro) */
+    --apex-tracking-display: -0.034em;
+    --apex-tracking-h1: -0.028em;
+    --apex-tracking-h2: -0.022em;
+    --apex-tracking-h3: -0.015em;
+    --apex-tracking-lead: -0.008em;
+    --apex-tracking-body: -0.004em;
+    --apex-tracking-body-sm: 0.002em;
+    --apex-tracking-caption: 0.014em;
+    --apex-tracking-micro: 0.032em;
+
+    /* Optical Leading Curve */
+    --apex-leading-display: 1.06;
+    --apex-leading-h1: 1.10;
+    --apex-leading-h2: 1.16;
+    --apex-leading-h3: 1.24;
+    --apex-leading-lead: 1.42;
+    --apex-leading-body: 1.54;
+    --apex-leading-caption: 1.45;
+    --apex-leading-micro: 1.35;
+
+    /* 2nd-Order Spring Physics Defaults (overridden by 01_PARAMETRIC_ONTOLOGY_ENGINE.py) */
+    --apex-spring-micro: linear(
+      0, 0.156, 0.449, 0.728, 0.918, 1.015, 1.044, 1.036, 1.018, 1.004,
+      0.997, 0.996, 0.998, 1.000, 1.001, 1.001, 1.000, 1.000, 1.000, 1.000, 1
+    );
+    --apex-spring-micro-dur: 240ms;
+
+    --apex-spring-snappy: linear(
+      0, 0.118, 0.365, 0.631, 0.842, 0.974, 1.034, 1.045, 1.032, 1.014,
+      1.001, 0.995, 0.996, 0.998, 1.000, 1.001, 1.001, 1.000, 1.000, 1.000, 1
+    );
+    --apex-spring-snappy-dur: 340ms;
+
+    --apex-spring-spatial: linear(
+      0, 0.095, 0.312, 0.568, 0.794, 0.952, 1.039, 1.066, 1.055, 1.031,
+      1.007, 0.993, 0.989, 0.992, 0.997, 1.000, 1.002, 1.001, 1.000, 1.000, 1
+    );
+    --apex-spring-spatial-dur: 480ms;
+
+    --apex-spring-cinematic: linear(
+      0, 0.068, 0.236, 0.448, 0.654, 0.822, 0.938, 1.002, 1.026, 1.025,
+      1.015, 1.006, 1.000, 0.998, 0.998, 0.999, 1.000, 1.000, 1.000, 1.000, 1
+    );
+    --apex-spring-cinematic-dur: 680ms;
+  }
+}
+
+/* ----------------------------------------------------------------------------
+ * 3. BIPOLAR LIGHT / DARK PHYSICS
+ *    - Light Mode: Paper Multi-Layer Tinted Shadow Polarity
+ *    - Dark Mode : Top-Light Relief Polarity (Directional 1px Specular Rim)
+ * ---------------------------------------------------------------------------- */
+@layer apex.semantics {
+  /* LIGHT POLARITY (Default & explicit [data-theme="light"]) */
+  :root,
+  [data-theme="light"] {
+    color-scheme: light;
+
+    /* Paper surface elevation planes */
+    --apex-surface-canvas: oklch(0.978 calc(var(--apex-chroma-neutral) * 0.55) var(--apex-seed-hue));
+    --apex-surface-base: oklch(0.988 calc(var(--apex-chroma-neutral) * 0.40) var(--apex-seed-hue));
+    --apex-surface-raised: oklch(0.997 calc(var(--apex-chroma-neutral) * 0.20) var(--apex-seed-hue));
+    --apex-surface-overlay: oklch(0.999 calc(var(--apex-chroma-neutral) * 0.15) var(--apex-seed-hue));
+    --apex-surface-floating: oklch(1 0 var(--apex-seed-hue));
+    --apex-surface-glass: oklch(0.992 calc(var(--apex-chroma-neutral) * 0.45) var(--apex-seed-hue) / 0.76);
+
+    /* APCA-calibrated ink hierarchy */
+    --apex-text-primary: oklch(calc(0.21 - var(--apex-contrast-boost) * 0.4) calc(var(--apex-chroma-neutral) * 1.2) var(--apex-seed-hue));
+    --apex-text-secondary: oklch(calc(0.41 - var(--apex-contrast-boost) * 0.3) calc(var(--apex-chroma-neutral) * 1.4) var(--apex-seed-hue));
+    --apex-text-muted: oklch(0.54 calc(var(--apex-chroma-neutral) * 1.3) var(--apex-seed-hue));
+
+    /* Interactive brand accent */
+    --apex-accent-solid: oklch(0.52 var(--apex-chroma-accent) var(--apex-seed-hue));
+    --apex-accent-solid-hover: oklch(0.47 calc(var(--apex-chroma-accent) * 1.04) var(--apex-seed-hue));
+    --apex-accent-on-solid: oklch(0.99 0.005 var(--apex-seed-hue));
+    --apex-accent-text: oklch(0.44 calc(var(--apex-chroma-accent) * 0.95) var(--apex-seed-hue));
+    --apex-accent-subtle: oklch(0.94 0.032 var(--apex-seed-hue));
+
+    /* Structural seams, top bevel & anti-melt media inner stroke */
+    --apex-border-hairline: oklch(0.24 calc(var(--apex-chroma-neutral) * 2.0) var(--apex-seed-hue) / 0.10);
+    --apex-border-strong: oklch(0.24 calc(var(--apex-chroma-neutral) * 2.2) var(--apex-seed-hue) / 0.20);
+    --apex-rim-top: inset 0 1px 0 0 oklch(1 0 0 / 0.85);
+    --apex-media-inner-stroke: oklch(0.18 calc(var(--apex-chroma-neutral) * 1.5) var(--apex-seed-hue) / 0.09);
+
+    /* Semantic statuses */
+    --apex-status-success: oklch(0.50 0.145 var(--apex-hue-success));
+    --apex-status-warning: oklch(0.56 0.140 var(--apex-hue-warning));
+    --apex-status-danger: oklch(0.52 0.180 var(--apex-hue-danger));
+    --apex-status-info: oklch(0.50 0.155 var(--apex-hue-info));
+
+    /* Multi-Layer Hue-Tinted Paper Shadows (Contact + Key + Ambient) */
+    --_sh-pigment: 0.25 0.028 var(--apex-seed-hue);
+    --apex-shadow-sm:
+      0 1px 1px oklch(var(--_sh-pigment) / 0.05),
+      0 2px 4px -1px oklch(var(--_sh-pigment) / 0.07);
+    --apex-shadow-md:
+      0 1px 2px oklch(var(--_sh-pigment) / 0.05),
+      0 6px 14px -3px oklch(var(--_sh-pigment) / 0.09),
+      0 14px 28px -8px oklch(var(--_sh-pigment) / 0.07);
+    --apex-shadow-lg:
+      0 2px 4px oklch(var(--_sh-pigment) / 0.06),
+      0 12px 26px -6px oklch(var(--_sh-pigment) / 0.12),
+      0 28px 56px -12px oklch(var(--_sh-pigment) / 0.10);
+
+    --apex-focus-ring: 0 0 0 2px var(--apex-surface-raised), 0 0 0 4px var(--apex-accent-solid);
+  }
+
+  /* DARK POLARITY (Explicit [data-theme="dark"] or OS dark when unset) */
+  [data-theme="dark"] {
+    color-scheme: dark;
+
+    /* Top-light relief: higher elevation steps upward in perceptual lightness */
+    --apex-surface-canvas: oklch(0.132 var(--apex-chroma-neutral) var(--apex-seed-hue));
+    --apex-surface-base: oklch(0.154 calc(var(--apex-chroma-neutral) * 1.05) var(--apex-seed-hue));
+    --apex-surface-raised: oklch(0.182 calc(var(--apex-chroma-neutral) * 1.15) var(--apex-seed-hue));
+    --apex-surface-overlay: oklch(0.216 calc(var(--apex-chroma-neutral) * 1.25) var(--apex-seed-hue));
+    --apex-surface-floating: oklch(0.252 calc(var(--apex-chroma-neutral) * 1.30) var(--apex-seed-hue));
+    --apex-surface-glass: oklch(0.182 calc(var(--apex-chroma-neutral) * 1.25) var(--apex-seed-hue) / 0.72);
+
+    /* APCA-calibrated dark-mode luminous ink */
+    --apex-text-primary: oklch(calc(0.93 + var(--apex-contrast-boost) * 0.4) calc(var(--apex-chroma-neutral) * 0.6) var(--apex-seed-hue));
+    --apex-text-secondary: oklch(calc(0.74 + var(--apex-contrast-boost) * 0.3) calc(var(--apex-chroma-neutral) * 1.2) var(--apex-seed-hue));
+    --apex-text-muted: oklch(0.58 calc(var(--apex-chroma-neutral) * 1.1) var(--apex-seed-hue));
+
+    /* Interactive brand accent */
+    --apex-accent-solid: oklch(0.59 var(--apex-chroma-accent) var(--apex-seed-hue));
+    --apex-accent-solid-hover: oklch(0.65 calc(var(--apex-chroma-accent) * 1.03) var(--apex-seed-hue));
+    --apex-accent-on-solid: oklch(0.99 0.005 var(--apex-seed-hue));
+    --apex-accent-text: oklch(0.78 calc(var(--apex-chroma-accent) * 0.85) var(--apex-seed-hue));
+    --apex-accent-subtle: oklch(0.27 0.055 var(--apex-seed-hue) / 0.45);
+
+    /* 1px Top Specular Highlight Rim & Anti-Melt Inner Stroke */
+    --apex-border-hairline: oklch(0.98 0.005 var(--apex-seed-hue) / 0.09);
+    --apex-border-strong: oklch(0.98 0.008 var(--apex-seed-hue) / 0.18);
+    --apex-rim-top: inset 0 1px 0 0 oklch(0.99 0.006 var(--apex-seed-hue) / 0.13);
+    --apex-media-inner-stroke: oklch(0.99 0.004 var(--apex-seed-hue) / 0.11);
+
+    /* Semantic statuses */
+    --apex-status-success: oklch(0.76 0.145 var(--apex-hue-success));
+    --apex-status-warning: oklch(0.82 0.140 var(--apex-hue-warning));
+    --apex-status-danger: oklch(0.68 0.175 var(--apex-hue-danger));
+    --apex-status-info: oklch(0.74 0.145 var(--apex-hue-info));
+
+    /* Dark Grounding Shadows + Top-Light Relief Rim */
+    --_sh-dark: 0.04 calc(var(--apex-chroma-neutral) * 1.5) var(--apex-seed-hue);
+    --apex-shadow-sm:
+      var(--apex-rim-top),
+      0 1px 2px oklch(var(--_sh-dark) / 0.42),
+      0 4px 10px -2px oklch(var(--_sh-dark) / 0.36);
+    --apex-shadow-md:
+      var(--apex-rim-top),
+      0 2px 4px oklch(var(--_sh-dark) / 0.45),
+      0 12px 28px -6px oklch(var(--_sh-dark) / 0.52);
+    --apex-shadow-lg:
+      var(--apex-rim-top),
+      0 4px 8px oklch(var(--_sh-dark) / 0.50),
+      0 24px 52px -12px oklch(var(--_sh-dark) / 0.65);
+
+    --apex-focus-ring: 0 0 0 2px var(--apex-surface-canvas), 0 0 0 4px var(--apex-accent-text);
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      color-scheme: dark;
+      --apex-surface-canvas: oklch(0.132 var(--apex-chroma-neutral) var(--apex-seed-hue));
+      --apex-surface-base: oklch(0.154 calc(var(--apex-chroma-neutral) * 1.05) var(--apex-seed-hue));
+      --apex-surface-raised: oklch(0.182 calc(var(--apex-chroma-neutral) * 1.15) var(--apex-seed-hue));
+      --apex-surface-overlay: oklch(0.216 calc(var(--apex-chroma-neutral) * 1.25) var(--apex-seed-hue));
+      --apex-surface-floating: oklch(0.252 calc(var(--apex-chroma-neutral) * 1.30) var(--apex-seed-hue));
+      --apex-surface-glass: oklch(0.182 calc(var(--apex-chroma-neutral) * 1.25) var(--apex-seed-hue) / 0.72);
+      --apex-text-primary: oklch(calc(0.93 + var(--apex-contrast-boost) * 0.4) calc(var(--apex-chroma-neutral) * 0.6) var(--apex-seed-hue));
+      --apex-text-secondary: oklch(calc(0.74 + var(--apex-contrast-boost) * 0.3) calc(var(--apex-chroma-neutral) * 1.2) var(--apex-seed-hue));
+      --apex-text-muted: oklch(0.58 calc(var(--apex-chroma-neutral) * 1.1) var(--apex-seed-hue));
+      --apex-accent-solid: oklch(0.59 var(--apex-chroma-accent) var(--apex-seed-hue));
+      --apex-accent-solid-hover: oklch(0.65 calc(var(--apex-chroma-accent) * 1.03) var(--apex-seed-hue));
+      --apex-accent-on-solid: oklch(0.99 0.005 var(--apex-seed-hue));
+      --apex-accent-text: oklch(0.78 calc(var(--apex-chroma-accent) * 0.85) var(--apex-seed-hue));
+      --apex-accent-subtle: oklch(0.27 0.055 var(--apex-seed-hue) / 0.45);
+      --apex-border-hairline: oklch(0.98 0.005 var(--apex-seed-hue) / 0.09);
+      --apex-border-strong: oklch(0.98 0.008 var(--apex-seed-hue) / 0.18);
+      --apex-rim-top: inset 0 1px 0 0 oklch(0.99 0.006 var(--apex-seed-hue) / 0.13);
+      --apex-media-inner-stroke: oklch(0.99 0.004 var(--apex-seed-hue) / 0.11);
+      --apex-status-success: oklch(0.76 0.145 var(--apex-hue-success));
+      --apex-status-warning: oklch(0.82 0.140 var(--apex-hue-warning));
+      --apex-status-danger: oklch(0.68 0.175 var(--apex-hue-danger));
+      --apex-status-info: oklch(0.74 0.145 var(--apex-hue-info));
+      --_sh-dark: 0.04 calc(var(--apex-chroma-neutral) * 1.5) var(--apex-seed-hue);
+      --apex-shadow-sm: var(--apex-rim-top), 0 1px 2px oklch(var(--_sh-dark) / 0.42), 0 4px 10px -2px oklch(var(--_sh-dark) / 0.36);
+      --apex-shadow-md: var(--apex-rim-top), 0 2px 4px oklch(var(--_sh-dark) / 0.45), 0 12px 28px -6px oklch(var(--_sh-dark) / 0.52);
+      --apex-shadow-lg: var(--apex-rim-top), 0 4px 8px oklch(var(--_sh-dark) / 0.50), 0 24px 52px -12px oklch(var(--_sh-dark) / 0.65);
+      --apex-focus-ring: 0 0 0 2px var(--apex-surface-canvas), 0 0 0 4px var(--apex-accent-text);
+    }
+  }
+}
+
+/* ----------------------------------------------------------------------------
+ * 4. OPTICAL SURFACE, CONCENTRIC & ANTI-MELT UTILITY PRIMITIVES
+ * ---------------------------------------------------------------------------- */
+@layer apex.utilities {
+  .apex-canvas {
+    background-color: var(--apex-surface-canvas);
+    color: var(--apex-text-primary);
+    font-family: var(--apex-font-sans);
+    font-optical-sizing: auto;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  /* Top-light relief surface (automatically shifts to paper-tinted shadow in light mode) */
+  .apex-surface-relief {
+    background-color: var(--apex-surface-raised);
+    border: 1px solid var(--apex-border-hairline);
+    border-radius: var(--apex-radius-card);
+    box-shadow: var(--apex-rim-top), var(--apex-shadow-sm);
+    padding: var(--apex-pad-card);
+    --_apex-parent-r: var(--apex-radius-card);
+    --_apex-parent-p: var(--apex-pad-card);
+  }
+
+  .apex-surface-floating {
+    background-color: var(--apex-surface-floating);
+    border: 1px solid var(--apex-border-hairline);
+    border-radius: var(--apex-radius-shell);
+    box-shadow: var(--apex-rim-top), var(--apex-shadow-lg);
+    padding: var(--apex-pad-shell);
+    --_apex-parent-r: var(--apex-radius-shell);
+    --_apex-parent-p: var(--apex-pad-shell);
+  }
+
+  /* Dynamic Concentric Child: automatically derives R_inner = max(0, R_parent - P_parent) */
+  .apex-concentric-child {
+    border-radius: max(0px, calc(var(--_apex-parent-r, var(--apex-radius-card)) - var(--_apex-parent-p, var(--apex-pad-card))));
+  }
+
+  /* 1px Media Inner Stroke Anti-Melt Protection (for images, avatars, video thumbnails) */
+  .apex-media-frame {
+    position: relative;
+    overflow: hidden;
+    border-radius: var(--apex-radius-control);
+    isolation: isolate;
+  }
+
+  .apex-media-frame > img,
+  .apex-media-frame > video,
+  .apex-media-frame > picture > img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .apex-media-frame::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    box-shadow: inset 0 0 0 1px var(--apex-media-inner-stroke);
+  }
+
+  /* Optical Typography Roles */
+  .apex-type-display {
+    font-size: var(--apex-text-display);
+    letter-spacing: var(--apex-tracking-display);
+    line-height: var(--apex-leading-display);
+    font-weight: 650;
+    text-wrap: balance;
+  }
+
+  .apex-type-h1 {
+    font-size: var(--apex-text-h1);
+    letter-spacing: var(--apex-tracking-h1);
+    line-height: var(--apex-leading-h1);
+    font-weight: 620;
+    text-wrap: balance;
+  }
+
+  .apex-type-body {
+    font-size: var(--apex-text-body);
+    letter-spacing: var(--apex-tracking-body);
+    line-height: var(--apex-leading-body);
+    text-wrap: pretty;
+  }
+
+  .apex-type-micro {
+    font-size: var(--apex-text-micro);
+    letter-spacing: var(--apex-tracking-micro);
+    line-height: var(--apex-leading-micro);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .apex-motion-snappy {
+    transition-property: transform, opacity, background-color, border-color, box-shadow;
+    transition-duration: var(--apex-spring-snappy-dur);
+    transition-timing-function: var(--apex-spring-snappy);
+  }
+
+  :where(a, button, input, select, textarea, [tabindex]):focus-visible {
+    outline: none;
+    box-shadow: var(--apex-focus-ring);
+  }
+}
+
+/* ----------------------------------------------------------------------------
+ * 5. ACCESSIBILITY DEGRADATION (Reduced Motion, High Contrast, Forced Colors)
+ * ---------------------------------------------------------------------------- */
+@layer apex.a11y {
+  @media (prefers-reduced-motion: reduce) {
+    :root {
+      --apex-spring-micro: ease-out;
+      --apex-spring-snappy: ease-out;
+      --apex-spring-spatial: ease-out;
+      --apex-spring-cinematic: ease-out;
+      --apex-spring-micro-dur: 1ms;
+      --apex-spring-snappy-dur: 1ms;
+      --apex-spring-spatial-dur: 1ms;
+      --apex-spring-cinematic-dur: 1ms;
+    }
+
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+
+  @media (prefers-contrast: more) {
+    :root {
+      --apex-contrast-boost: 0.14;
+      --apex-border-hairline: currentColor;
+      --apex-border-strong: currentColor;
+      --apex-media-inner-stroke: currentColor;
+    }
+  }
+
+  @media (prefers-reduced-transparency: reduce) {
+    :root {
+      --apex-surface-glass: var(--apex-surface-raised);
+    }
+  }
+
+  @media (forced-colors: active) {
+    :root {
+      --apex-border-hairline: CanvasText;
+      --apex-border-strong: CanvasText;
+      --apex-media-inner-stroke: CanvasText;
+      --apex-rim-top: none;
+      --apex-shadow-sm: none;
+      --apex-shadow-md: none;
+      --apex-shadow-lg: none;
+      --apex-focus-ring: 0 0 0 2px Highlight;
+    }
+
+    .apex-surface-relief,
+    .apex-surface-floating {
+      border: 1px solid CanvasText;
+      forced-color-adjust: auto;
+    }
+  }
+}
