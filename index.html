@@ -1,0 +1,3096 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark" data-direction="instrument">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>APEX VISUAL 1.0 — 旗舰视觉工艺与电影级物理动效工坊</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;1,9..144,400&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&family=Syne:wght@600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    /* =========================================================================
+       APEX VISUAL 1.0 — PARAMETRIC VISUAL DNA & PHYSICAL MATERIAL SYSTEM
+       Zero Inter | Zero #000 Shadows | Zero Purple-Blue Gradients | Zero Linear
+       ========================================================================= */
+    :root {
+      /* 5 Root Visual DNA Seeds */
+      --h: 22;                    /* Brand Hue: 0 - 360 */
+      --radius-outer: 14px;       /* Outer Corner Radius: 0 - 28px */
+      --pad-outer: 8px;           /* Outer-to-Inner Concentric Inset */
+      --radius-inner: max(0px, calc(var(--radius-outer) - var(--pad-outer)));
+      --r-out: var(--radius-outer);
+      --r-in: var(--radius-inner);
+      --density: 1;               /* Spatial Modular Density: 0.78 - 1.28 */
+      --spring-k: 300;            /* Spring Stiffness k */
+      --spring-c: 24;             /* Spring Damping c */
+
+      /* Derived Spatial & Concentric Geometry */
+      --pad-px: 20;
+      --pad: calc(var(--pad-px) * 1px);
+      --r-pill: max(4px, calc(var(--radius-outer) * 0.65));
+      --gap: calc(20px * var(--density));
+      --section-gap: calc(56px * var(--density));
+
+      /* Dynamic Overhead Light Vector (Linked to Precision Knob) */
+      --light-angle: 135deg;
+      --light-x: 24%;
+      --light-y: 12%;
+
+      /* Typography Stacks (Default: Precision Instrument) */
+      --font-display: 'Space Grotesk', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+      --font-body: 'Plus Jakarta Sans', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+      --heading-tracking: -0.03em;
+      --border-weight: 1px;
+
+      /* Spring-Calibrated CSS Curves (Never linear) */
+      --ease-spring: cubic-bezier(0.22, 1, 0.36, 1);
+      --ease-overshoot: cubic-bezier(0.34, 1.48, 0.64, 1);
+      --ease-tactile: cubic-bezier(0.2, 0.9, 0.25, 1);
+
+      /* OKLCH Perceptual Semantic Accent Tokens derived from Hue Seed */
+      --accent: oklch(0.67 0.19 var(--h));
+      --accent-soft: oklch(0.67 0.19 var(--h) / 0.15);
+      --accent-mid: oklch(0.67 0.19 var(--h) / 0.34);
+      --accent-ink: oklch(0.98 0.01 var(--h));
+      --accent-comp: oklch(0.70 0.13 calc(var(--h) + 162));
+      --ok: oklch(0.71 0.15 154);
+      --ok-soft: oklch(0.71 0.15 154 / 0.15);
+      --warn: oklch(0.78 0.16 74);
+    }
+
+    /* Dark Mode: Overhead-Lit Anodized Relief (暗黑顶光浮雕 · OKLCH) */
+    [data-theme="dark"] {
+      --bg: oklch(0.155 0.012 var(--h));
+      --bg-mesh: radial-gradient(880px 480px at 50% -6%, oklch(0.30 0.055 var(--h) / 0.22), transparent 68%);
+      --surface-1: oklch(0.195 0.014 var(--h));
+      --surface-2: oklch(0.235 0.016 var(--h));
+      --surface-3: oklch(0.280 0.018 var(--h));
+      --surface-inset: oklch(0.168 0.014 var(--h));
+      --ink-1: oklch(0.955 0.012 var(--h));
+      --ink-2: oklch(0.745 0.014 var(--h));
+      --ink-3: oklch(0.575 0.012 var(--h));
+      --border: oklch(0.82 0.02 var(--h) / 0.13);
+      --border-strong: oklch(0.86 0.03 var(--h) / 0.26);
+      --rim-top: oklch(0.96 0.025 var(--h) / 0.18);
+      --rim-side: oklch(0.90 0.02 var(--h) / 0.07);
+      --sheen-color: oklch(0.88 0.06 var(--h) / 0.13);
+      --shadow-card:
+        0 1px 0 0 var(--rim-top) inset,
+        0 10px 28px -10px oklch(0.08 0.02 var(--h) / 0.58),
+        0 24px 52px -18px oklch(0.08 0.025 var(--h) / 0.52);
+      --shadow-float:
+        0 1px 0 0 oklch(0.96 0.03 var(--h) / 0.24) inset,
+        0 18px 38px -10px oklch(0.08 0.025 var(--h) / 0.68),
+        0 34px 68px -16px oklch(0.08 0.03 var(--h) / 0.62);
+      --media-shield: oklch(0.96 0.02 var(--h) / 0.18);
+      --grid-line: oklch(0.82 0.015 var(--h) / 0.045);
+      --header-bg: oklch(0.16 0.012 var(--h) / 0.84);
+    }
+
+    /* Light Mode: Archival Paper Multi-Layer Tinted Shadows (浅色纸面多层染色影 · OKLCH) */
+    [data-theme="light"] {
+      --bg: oklch(0.958 0.014 var(--h));
+      --bg-mesh: radial-gradient(880px 480px at 50% -6%, oklch(0.86 0.055 var(--h) / 0.28), transparent 68%);
+      --surface-1: oklch(0.985 0.010 var(--h));
+      --surface-2: oklch(0.946 0.014 var(--h));
+      --surface-3: oklch(0.910 0.016 var(--h));
+      --surface-inset: oklch(0.930 0.015 var(--h));
+      --ink-1: oklch(0.205 0.020 var(--h));
+      --ink-2: oklch(0.435 0.018 var(--h));
+      --ink-3: oklch(0.565 0.014 var(--h));
+      --border: oklch(0.32 0.025 var(--h) / 0.12);
+      --border-strong: oklch(0.30 0.03 var(--h) / 0.24);
+      --rim-top: oklch(0.99 0.01 var(--h) / 0.88);
+      --rim-side: oklch(0.32 0.02 var(--h) / 0.06);
+      --sheen-color: oklch(0.68 0.14 var(--h) / 0.11);
+      --shadow-card:
+        0 1px 0 0 var(--rim-top) inset,
+        0 1px 2px oklch(0.28 0.04 var(--h) / 0.06),
+        0 10px 24px -6px oklch(0.30 0.05 var(--h) / 0.10),
+        0 26px 48px -14px oklch(0.32 0.06 var(--h) / 0.11);
+      --shadow-float:
+        0 1px 0 0 oklch(0.99 0.01 var(--h) / 0.92) inset,
+        0 4px 10px oklch(0.28 0.04 var(--h) / 0.08),
+        0 20px 40px -10px oklch(0.30 0.05 var(--h) / 0.16),
+        0 36px 64px -16px oklch(0.32 0.06 var(--h) / 0.14);
+      --media-shield: oklch(0.24 0.03 var(--h) / 0.15);
+      --grid-line: oklch(0.32 0.025 var(--h) / 0.045);
+      --header-bg: oklch(0.968 0.012 var(--h) / 0.86);
+      --accent: oklch(0.56 0.19 var(--h));
+      --accent-soft: oklch(0.56 0.19 var(--h) / 0.12);
+      --accent-mid: oklch(0.56 0.19 var(--h) / 0.28);
+    }
+
+    /* 3 Parallel One-of-a-Kind Art Directions (Shotgun Snapshots) */
+    [data-direction="instrument"] {
+      --font-display: 'Space Grotesk', 'PingFang SC', 'Hiragino Sans GB', sans-serif;
+      --font-body: 'Plus Jakarta Sans', 'PingFang SC', 'Hiragino Sans GB', sans-serif;
+      --heading-tracking: -0.03em;
+      --border-weight: 1px;
+    }
+    [data-direction="artbook"] {
+      --font-display: 'Instrument Serif', 'Fraunces', 'Songti SC', 'Noto Serif SC', Georgia, serif;
+      --font-body: 'Plus Jakarta Sans', 'PingFang SC', 'Hiragino Sans GB', sans-serif;
+      --heading-tracking: -0.015em;
+      --border-weight: 1px;
+    }
+    [data-direction="brutalist"] {
+      --font-display: 'Syne', 'Space Grotesk', 'PingFang SC', sans-serif;
+      --font-body: 'JetBrains Mono', 'PingFang SC', monospace;
+      --heading-tracking: -0.04em;
+      --border-weight: 2px;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      overflow-x: clip;
+      background-color: var(--bg);
+      color: var(--ink-1);
+      font-family: var(--font-body);
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      overflow-x: clip;
+      background-color: var(--bg);
+      background-image:
+        var(--bg-mesh),
+        linear-gradient(var(--grid-line) 1px, transparent 1px),
+        linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
+      background-size: 100% 100%, 40px 40px, 40px 40px;
+      color: var(--ink-1);
+      line-height: 1.55;
+      transition: background-color 420ms var(--ease-spring), color 360ms var(--ease-spring);
+    }
+
+    /* =========================================================================
+       TOP STICKY BAR + VISUAL DIRECTOR DOUBLE-BLIND QA FILTERS + PROGRESS BEAM
+       ========================================================================= */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 90;
+      backdrop-filter: blur(18px) saturate(140%);
+      -webkit-backdrop-filter: blur(18px) saturate(140%);
+      background: var(--header-bg);
+      border-bottom: var(--border-weight) solid var(--border);
+    }
+
+    .topbar-inner {
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 12px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .brand-cluster {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .brand-mark {
+      width: 30px;
+      height: 30px;
+      border-radius: max(4px, calc(var(--r-out) * 0.45));
+      background: var(--accent);
+      color: var(--accent-ink);
+      display: grid;
+      place-items: center;
+      font-family: var(--font-mono);
+      font-weight: 700;
+      font-size: 13px;
+      box-shadow: 0 1px 0 hsla(var(--h), 60%, 95%, 0.4) inset, 0 6px 16px -4px var(--accent-mid);
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: 15px;
+      letter-spacing: 0.04em;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      white-space: nowrap;
+    }
+
+    .version-chip {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      border: 1px solid var(--accent-mid);
+    }
+
+    .qa-toolbar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .tool-pill {
+      appearance: none;
+      border: var(--border-weight) solid var(--border);
+      background: var(--surface-2);
+      color: var(--ink-2);
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      font-weight: 500;
+      padding: 7px 11px;
+      border-radius: var(--r-pill);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: transform 220ms var(--ease-overshoot), background-color 240ms var(--ease-spring), border-color 240ms var(--ease-spring), color 240ms var(--ease-spring);
+      white-space: nowrap;
+    }
+
+    .tool-pill:hover {
+      color: var(--ink-1);
+      border-color: var(--border-strong);
+      transform: translateY(-1px);
+    }
+
+    .tool-pill:active {
+      transform: scale(0.96);
+    }
+
+    .tool-pill:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    .tool-pill[aria-pressed="true"] {
+      background: var(--accent-soft);
+      color: var(--accent);
+      border-color: var(--accent);
+      box-shadow: 0 0 0 1px var(--accent-mid) inset;
+    }
+
+    .led-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--ink-3);
+      transition: background-color 220ms var(--ease-spring), box-shadow 220ms var(--ease-spring);
+    }
+
+    .tool-pill[aria-pressed="true"] .led-dot {
+      background: var(--accent);
+      box-shadow: 0 0 8px var(--accent);
+    }
+
+    .led-dot.live-ok {
+      background: var(--ok);
+      box-shadow: 0 0 8px var(--ok);
+    }
+
+    /* Cinema-Grade Scroll Narrative Progress Light Beam */
+    .scroll-beam-track {
+      position: relative;
+      width: 100%;
+      height: 2px;
+      background: var(--border);
+      overflow: hidden;
+    }
+
+    .scroll-beam-fill {
+      position: absolute;
+      inset: 0 auto 0 0;
+      width: 100%;
+      transform-origin: left center;
+      transform: scaleX(0);
+      background: linear-gradient(90deg, var(--accent-mid), var(--accent) 85%, hsl(var(--h), 96%, 78%));
+      box-shadow: 0 0 12px var(--accent);
+      will-change: transform;
+    }
+
+    /* Main Stage (Target of Visual Director Double-Blind QA Filters) */
+    .stage {
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: calc(32px * var(--density)) 20px calc(84px * var(--density));
+      transition: filter 340ms var(--ease-spring);
+    }
+
+    .stage.qa-blur {
+      filter: blur(4px);
+    }
+
+    .stage.qa-gray {
+      filter: grayscale(100%) contrast(1.06);
+    }
+
+    .stage.qa-blur.qa-gray {
+      filter: blur(4px) grayscale(100%) contrast(1.06);
+    }
+
+    /* =========================================================================
+       CINEMA-GRADE HERO & NARRATIVE SECTIONS
+       ========================================================================= */
+    .hero {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: calc(24px * var(--density));
+      padding: calc(18px * var(--density)) 0 calc(8px * var(--density));
+      margin-bottom: calc(44px * var(--density));
+    }
+
+    .hero-masthead {
+      max-width: 820px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .hero-telemetry-strip {
+      width: 100%;
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: calc(14px * var(--density));
+    }
+
+    .hero-telemetry-strip .metric-pill {
+      align-items: center;
+      text-align: center;
+      padding: 14px 16px;
+      background: var(--surface-1);
+      border-color: var(--border-strong);
+      box-shadow: var(--shadow-card);
+    }
+
+    .hero-instrument-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 18px;
+      padding: 14px 16px;
+      border-radius: var(--radius-inner);
+      background: var(--surface-inset);
+      border: 1px solid var(--border-strong);
+    }
+
+    .hero-big-readout {
+      font-family: var(--font-display);
+      font-size: clamp(2.1rem, 3.8vw, 3.2rem);
+      font-weight: 700;
+      line-height: 1;
+      letter-spacing: -0.03em;
+      color: var(--ink-1);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .hero-dial-badge {
+      width: 78px;
+      height: 78px;
+      flex-shrink: 0;
+    }
+
+    .section-block {
+      margin-bottom: var(--section-gap);
+    }
+
+    .section-header {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+      margin-bottom: calc(20px * var(--density));
+    }
+
+    .eyebrow {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.14em;
+      color: var(--accent);
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .eyebrow::before {
+      content: "";
+      width: 18px;
+      height: 1.5px;
+      background: var(--accent);
+    }
+
+    h1 {
+      margin: 0;
+      font-family: var(--font-display);
+      font-size: clamp(2.1rem, 4.3vw, 3.8rem);
+      line-height: 1.04;
+      letter-spacing: var(--heading-tracking);
+      font-weight: 700;
+      color: var(--ink-1);
+    }
+
+    [data-direction="artbook"] h1 {
+      font-weight: 400;
+      font-size: clamp(2.5rem, 5vw, 4.4rem);
+      line-height: 0.98;
+    }
+
+    h2 {
+      margin: 0;
+      font-family: var(--font-display);
+      font-size: clamp(1.4rem, 2.5vw, 2.05rem);
+      line-height: 1.15;
+      letter-spacing: var(--heading-tracking);
+      font-weight: 700;
+    }
+
+    [data-direction="artbook"] h2 {
+      font-weight: 400;
+      font-size: clamp(1.7rem, 3vw, 2.4rem);
+    }
+
+    h3 {
+      margin: 0 0 6px;
+      font-family: var(--font-display);
+      font-size: 1.05rem;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+    }
+
+    .lead-copy {
+      margin: 16px 0 0;
+      color: var(--ink-2);
+      font-size: 15px;
+      max-width: 60ch;
+    }
+
+    .section-meta {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--ink-3);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* =========================================================================
+       DIRECTIONALLY LIT FLAGSHIP SURFACE CARDS (LINKED TO KNOB LIGHT ANGLE)
+       ========================================================================= */
+    .craft-card {
+      position: relative;
+      background: var(--surface-1);
+      border: var(--border-weight) solid var(--border);
+      border-radius: var(--r-out);
+      padding: var(--pad);
+      box-shadow: var(--shadow-card);
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      overflow: hidden;
+      transition: border-color 280ms var(--ease-spring), box-shadow 320ms var(--ease-spring), border-radius 240ms var(--ease-spring), padding 240ms var(--ease-spring);
+    }
+
+    /* Overhead & Directional Specular Sheen driven by Precision Knob (--light-angle) */
+    .craft-card::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      pointer-events: none;
+      background: linear-gradient(
+        var(--light-angle),
+        var(--sheen-color) 0%,
+        transparent 38%,
+        transparent 100%
+      );
+      opacity: 0.95;
+    }
+
+    /* Inner precision bezel highlight */
+    .craft-card::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      pointer-events: none;
+      box-shadow: inset 0 1px 0 var(--rim-top), inset 1px 0 0 var(--rim-side);
+    }
+
+    .craft-card > * {
+      position: relative;
+      z-index: 1;
+    }
+
+    .inner-well {
+      background: var(--surface-inset);
+      border: 1px solid var(--border);
+      border-radius: var(--r-in);
+      padding: calc(14px * var(--density));
+      transition: border-radius 240ms var(--ease-spring);
+    }
+
+    /* Scroll Choreography Reveal */
+    .reveal {
+      opacity: 0;
+      transform: translateY(22px) scale(0.985);
+      transition: opacity 640ms var(--ease-spring), transform 720ms var(--ease-spring);
+    }
+
+    .reveal.is-visible {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+
+    /* =========================================================================
+       SHOTGUN ART DIRECTION SWITCHER & 5 ROOT SEED SLIDERS
+       ========================================================================= */
+    .shotgun-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: calc(12px * var(--density));
+      margin-bottom: calc(18px * var(--density));
+    }
+
+    .shotgun-btn {
+      appearance: none;
+      text-align: left;
+      background: var(--surface-2);
+      border: var(--border-weight) solid var(--border);
+      border-radius: var(--r-in);
+      padding: 14px 16px;
+      color: var(--ink-1);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      transition: transform 260ms var(--ease-overshoot), border-color 240ms var(--ease-spring), background-color 240ms var(--ease-spring), box-shadow 260ms var(--ease-spring);
+    }
+
+    .shotgun-btn:hover {
+      border-color: var(--border-strong);
+      transform: translateY(-2px);
+    }
+
+    .shotgun-btn:active {
+      transform: scale(0.98);
+    }
+
+    .shotgun-btn:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    .shotgun-btn.active {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      box-shadow: 0 0 0 1px var(--accent-mid) inset;
+    }
+
+    .shotgun-tag {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--accent);
+    }
+
+    .shotgun-name {
+      font-family: var(--font-display);
+      font-size: 15px;
+      font-weight: 700;
+    }
+
+    .shotgun-desc {
+      font-size: 12px;
+      color: var(--ink-2);
+    }
+
+    .seeds-layout {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--gap);
+      align-items: stretch;
+    }
+
+    .seed-list {
+      display: grid;
+      gap: calc(14px * var(--density));
+    }
+
+    .seed-row {
+      display: grid;
+      gap: 6px;
+    }
+
+    .seed-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 13px;
+    }
+
+    .seed-label {
+      font-weight: 600;
+      color: var(--ink-1);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .seed-val {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--accent);
+      font-variant-numeric: tabular-nums;
+      background: var(--accent-soft);
+      padding: 2px 8px;
+      border-radius: 6px;
+    }
+
+    /* Machined Industrial Range Sliders */
+    input[type="range"].dna-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 8px;
+      border-radius: 999px;
+      background: var(--surface-3);
+      border: 1px solid var(--border);
+      outline: none;
+      cursor: pointer;
+    }
+
+    input[type="range"].dna-slider.hue-track {
+      background: linear-gradient(90deg,
+        hsl(0, 82%, 55%),
+        hsl(45, 82%, 55%),
+        hsl(90, 72%, 48%),
+        hsl(150, 72%, 46%),
+        hsl(200, 82%, 52%),
+        hsl(260, 74%, 58%),
+        hsl(315, 78%, 56%),
+        hsl(360, 82%, 55%)
+      );
+    }
+
+    input[type="range"].dna-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: var(--surface-1);
+      border: 2.5px solid var(--accent);
+      box-shadow: 0 2px 8px hsla(var(--h), 35%, 10%, 0.45);
+      transition: transform 200ms var(--ease-overshoot);
+    }
+
+    input[type="range"].dna-slider::-webkit-slider-thumb:hover {
+      transform: scale(1.16);
+    }
+
+    input[type="range"].dna-slider::-moz-range-thumb {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: var(--surface-1);
+      border: 2.5px solid var(--accent);
+      box-shadow: 0 2px 8px hsla(var(--h), 35%, 10%, 0.45);
+    }
+
+    /* Concentric Geometry & Damping Ratio Live Inspector */
+    .geometry-box {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 14px;
+      height: 100%;
+    }
+
+    .concentric-stage {
+      flex: 1;
+      min-height: 148px;
+      display: grid;
+      place-items: center;
+      padding: 12px;
+      background: var(--surface-inset);
+      border: 1px dashed var(--border-strong);
+      border-radius: var(--r-in);
+    }
+
+    .concentric-outer {
+      width: 100%;
+      max-width: 260px;
+      background: var(--surface-2);
+      border: 1.5px solid var(--accent);
+      border-radius: var(--r-out);
+      padding: var(--pad);
+      box-shadow: 0 10px 26px -10px var(--accent-mid);
+      transition: border-radius 220ms var(--ease-spring), padding 220ms var(--ease-spring);
+    }
+
+    .concentric-inner {
+      background: var(--accent-soft);
+      border: 1px solid var(--accent-mid);
+      border-radius: var(--r-in);
+      padding: 14px 12px;
+      text-align: center;
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      color: var(--ink-1);
+      transition: border-radius 220ms var(--ease-spring);
+    }
+
+    .formula-strip {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .metric-pill {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: var(--r-in);
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .metric-k {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      color: var(--ink-3);
+      text-transform: uppercase;
+    }
+
+    .metric-v {
+      font-family: var(--font-mono);
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--ink-1);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* =========================================================================
+       SECTION 2: TRUE 2ND-ORDER SPRING PHYSICS + OSCILLOSCOPE LAB
+       ========================================================================= */
+    .two-col-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--gap);
+      align-items: stretch;
+    }
+
+    .spring-arena {
+      position: relative;
+      height: 290px;
+      background: var(--surface-inset);
+      border: 1px solid var(--border);
+      border-radius: var(--r-in);
+      overflow: hidden;
+      display: grid;
+      place-items: center;
+      touch-action: none;
+      user-select: none;
+      background-image:
+        radial-gradient(circle at center, var(--accent-soft) 0%, transparent 56%),
+        radial-gradient(var(--border-strong) 1px, transparent 1px);
+      background-size: 100% 100%, 22px 22px;
+    }
+
+    .spring-crosshair-x,
+    .spring-crosshair-y {
+      position: absolute;
+      pointer-events: none;
+      background: var(--border);
+    }
+
+    .spring-crosshair-x {
+      width: 100%;
+      height: 1px;
+      top: 50%;
+    }
+
+    .spring-crosshair-y {
+      height: 100%;
+      width: 1px;
+      left: 50%;
+    }
+
+    .spring-tether-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
+
+    .magnetic-card {
+      position: relative;
+      width: 192px;
+      padding: 16px;
+      border-radius: var(--r-out);
+      background: var(--surface-1);
+      border: 1.5px solid var(--accent);
+      box-shadow: var(--shadow-float);
+      cursor: grab;
+      will-change: transform;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .magnetic-card.dragging {
+      cursor: grabbing;
+      box-shadow: 0 24px 48px -12px var(--accent-mid), var(--shadow-float);
+    }
+
+    .magnetic-badge {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--accent);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .magnetic-title {
+      font-family: var(--font-display);
+      font-size: 15px;
+      font-weight: 700;
+    }
+
+    .magnetic-readout {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--ink-2);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .arena-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 14px;
+    }
+
+    .osc-wrap {
+      position: relative;
+      height: 290px;
+      background: var(--surface-inset);
+      border: 1px solid var(--border);
+      border-radius: var(--r-in);
+      overflow: hidden;
+    }
+
+    #oscCanvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .osc-legend {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-top: 14px;
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      color: var(--ink-2);
+    }
+
+    .legend-items {
+      display: flex;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .legend-dot {
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      margin-right: 5px;
+    }
+
+    /* =========================================================================
+       SECTION 3: 1% SIGNATURE CRAFT — DAMPING KNOB & +7% OPTICAL PLAY BUTTON
+       ========================================================================= */
+    .knob-stage {
+      display: flex;
+      align-items: center;
+      justify-content: space-around;
+      gap: 20px;
+      flex-wrap: wrap;
+      padding: 18px 10px;
+      flex: 1;
+    }
+
+    .knob-housing {
+      position: relative;
+      width: 168px;
+      height: 168px;
+      display: grid;
+      place-items: center;
+      touch-action: none;
+      user-select: none;
+    }
+
+    .knob-ring-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
+
+    .knob-dial {
+      position: relative;
+      width: 116px;
+      height: 116px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 32% 28%, var(--surface-3), var(--surface-1) 66%, var(--surface-inset) 100%);
+      border: 1.5px solid var(--border-strong);
+      box-shadow:
+        0 2px 3px hsla(var(--h), 32%, 94%, 0.16) inset,
+        0 14px 28px -8px hsla(var(--h), 36%, 4%, 0.55);
+      cursor: grab;
+      will-change: transform;
+      display: grid;
+      place-items: center;
+    }
+
+    .knob-dial:active {
+      cursor: grabbing;
+    }
+
+    .knob-dial:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 6px;
+    }
+
+    .knob-cap {
+      width: 82px;
+      height: 82px;
+      border-radius: 50%;
+      background: conic-gradient(
+        from 0deg,
+        var(--surface-2),
+        var(--surface-3),
+        var(--surface-1),
+        var(--surface-3),
+        var(--surface-2)
+      );
+      border: 1px solid var(--border);
+      position: relative;
+    }
+
+    .knob-pointer {
+      position: absolute;
+      top: 9px;
+      left: 50%;
+      width: 4px;
+      height: 22px;
+      transform: translateX(-50%);
+      border-radius: 999px;
+      background: var(--accent);
+      box-shadow: 0 0 10px var(--accent);
+    }
+
+    .knob-telemetry {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      min-width: 170px;
+    }
+
+    .knob-deg {
+      font-family: var(--font-mono);
+      font-size: 32px;
+      font-weight: 700;
+      line-height: 1;
+      font-variant-numeric: tabular-nums;
+      color: var(--ink-1);
+    }
+
+    /* Optical Center +7% Play Button Showcase */
+    .optical-stage {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 18px;
+      padding: 18px 12px;
+    }
+
+    .play-rig {
+      position: relative;
+      width: 132px;
+      height: 132px;
+      display: grid;
+      place-items: center;
+    }
+
+    .play-wave {
+      position: absolute;
+      inset: 6px;
+      border-radius: 50%;
+      border: 1.5px solid var(--accent);
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .play-rig.playing .play-wave {
+      animation: opticalRipple 1.6s var(--ease-spring) infinite;
+    }
+
+    .play-rig.playing .play-wave.w2 {
+      animation-delay: 0.55s;
+    }
+
+    @keyframes opticalRipple {
+      0% { transform: scale(0.86); opacity: 0.72; }
+      100% { transform: scale(1.48); opacity: 0; }
+    }
+
+    .optical-play-btn {
+      position: relative;
+      width: 96px;
+      height: 96px;
+      border-radius: 50%;
+      border: 1.5px solid var(--accent);
+      background: radial-gradient(circle at 30% 25%, hsl(var(--h), 86%, 62%), var(--accent) 72%);
+      color: var(--accent-ink);
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      box-shadow:
+        0 2px 0 hsla(var(--h), 90%, 96%, 0.42) inset,
+        0 14px 32px -8px var(--accent-mid);
+      transition: transform 280ms var(--ease-overshoot), box-shadow 260ms var(--ease-spring);
+    }
+
+    .optical-play-btn:hover {
+      transform: scale(1.06);
+    }
+
+    .optical-play-btn:active {
+      transform: scale(0.95);
+    }
+
+    .optical-play-btn:focus-visible {
+      outline: 2px solid var(--ink-1);
+      outline-offset: 4px;
+    }
+
+    .play-glyph {
+      width: 34px;
+      height: 34px;
+      transition: transform 320ms var(--ease-overshoot);
+    }
+
+    .play-glyph.optical-shift {
+      transform: translateX(7%);
+    }
+
+    .optical-guides {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 260ms var(--ease-spring);
+    }
+
+    .play-rig.show-guides .optical-guides {
+      opacity: 1;
+    }
+
+    /* =========================================================================
+       SECTION 4: 6-STATE BUTTON SUITE, FLIP SEGMENTED, SPRING STACK, ZERO-CLS
+       ========================================================================= */
+    .btn-suite-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+      margin-top: 12px;
+    }
+
+    .state-cell {
+      background: var(--surface-inset);
+      border: 1px solid var(--border);
+      border-radius: var(--r-in);
+      padding: 14px 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .state-caption {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      color: var(--ink-3);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+
+    .craft-btn {
+      appearance: none;
+      position: relative;
+      border: 1px solid var(--accent);
+      background: var(--accent);
+      color: var(--accent-ink);
+      font-family: var(--font-body);
+      font-size: 13px;
+      font-weight: 600;
+      padding: 9px 16px;
+      border-radius: var(--r-pill);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      box-shadow: 0 1px 0 hsla(var(--h), 90%, 96%, 0.35) inset, 0 6px 16px -6px var(--accent-mid);
+      transition: transform 220ms var(--ease-overshoot), box-shadow 240ms var(--ease-spring), background-color 220ms var(--ease-spring), opacity 220ms var(--ease-spring);
+    }
+
+    .craft-btn:hover:not(:disabled),
+    .craft-btn.is-hover-demo {
+      transform: translateY(-2px);
+      box-shadow: 0 1px 0 hsla(var(--h), 95%, 98%, 0.45) inset, 0 12px 24px -6px var(--accent-mid);
+    }
+
+    .craft-btn:active:not(:disabled),
+    .craft-btn.is-active-demo {
+      transform: scale(0.96) translateY(1px);
+      box-shadow: 0 2px 6px hsla(var(--h), 40%, 10%, 0.32) inset;
+    }
+
+    .craft-btn:focus-visible,
+    .craft-btn.is-focus-demo {
+      outline: 2.5px solid var(--accent);
+      outline-offset: 3px;
+    }
+
+    .craft-btn.secondary {
+      background: var(--surface-2);
+      color: var(--ink-1);
+      border-color: var(--border-strong);
+      box-shadow: 0 1px 0 var(--rim-top) inset;
+    }
+
+    .craft-btn.secondary:hover:not(:disabled) {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .craft-btn.is-loading {
+      pointer-events: none;
+      animation: pulseBreath 1.4s var(--ease-spring) infinite alternate;
+    }
+
+    .craft-btn:disabled {
+      opacity: 0.42;
+      filter: saturate(0.25);
+      background: var(--surface-3);
+      color: var(--ink-3);
+      border-color: var(--border);
+      box-shadow: none;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    @keyframes pulseBreath {
+      0% { opacity: 0.78; transform: scale(0.99); }
+      100% { opacity: 1; transform: scale(1.015); }
+    }
+
+    .spinner-ring {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      border: 2px solid hsla(var(--h), 90%, 96%, 0.3);
+      border-top-color: var(--accent-ink);
+      animation: organicSpin 0.85s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite;
+    }
+
+    @keyframes organicSpin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+
+    /* FLIP Shared-Slider Segmented Controller */
+    .segmented-shell {
+      position: relative;
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      padding: 4px;
+      background: var(--surface-inset);
+      border: 1px solid var(--border);
+      border-radius: var(--r-pill);
+      margin-top: 14px;
+    }
+
+    .segmented-pill {
+      position: absolute;
+      top: 4px;
+      bottom: 4px;
+      left: 0;
+      border-radius: max(3px, calc(var(--r-pill) - 3px));
+      background: var(--surface-1);
+      border: 1px solid var(--accent-mid);
+      box-shadow: 0 1px 0 var(--rim-top) inset, 0 4px 12px -4px var(--accent-mid);
+      will-change: transform, width;
+      pointer-events: none;
+    }
+
+    .seg-tab {
+      position: relative;
+      z-index: 1;
+      appearance: none;
+      border: none;
+      background: transparent;
+      color: var(--ink-2);
+      font-family: var(--font-body);
+      font-size: 12.5px;
+      font-weight: 600;
+      padding: 9px 6px;
+      cursor: pointer;
+      border-radius: max(3px, calc(var(--r-pill) - 3px));
+      transition: color 240ms var(--ease-spring);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .seg-tab[aria-selected="true"] {
+      color: var(--ink-1);
+    }
+
+    .seg-tab:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: -2px;
+    }
+
+    .seg-panel {
+      margin-top: 14px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    /* Spring Depth-Stacked Notification Stack */
+    .stack-stage {
+      position: relative;
+      min-height: 210px;
+      margin-top: 14px;
+      flex: 1;
+    }
+
+    .toast-item {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 0;
+      background: var(--surface-2);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--r-in);
+      padding: 13px 14px;
+      box-shadow: var(--shadow-card);
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      transform-origin: top center;
+      will-change: transform, opacity;
+      cursor: pointer;
+    }
+
+    .toast-title {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--ink-1);
+    }
+
+    .toast-sub {
+      font-size: 12px;
+      color: var(--ink-2);
+      margin-top: 2px;
+    }
+
+    .toast-close {
+      appearance: none;
+      border: none;
+      background: var(--surface-3);
+      color: var(--ink-2);
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      cursor: pointer;
+      flex-shrink: 0;
+      display: grid;
+      place-items: center;
+    }
+
+    /* Zero-CLS Skeleton Morph & 1px Media Inner-Border Shield */
+    .zero-cls-frame {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      border-radius: var(--r-in);
+      overflow: hidden;
+      background: var(--surface-inset);
+      margin-top: 14px;
+    }
+
+    .zero-cls-skeleton,
+    .zero-cls-media {
+      position: absolute;
+      inset: 0;
+      transition: opacity 420ms var(--ease-spring), transform 480ms var(--ease-spring);
+    }
+
+    .zero-cls-skeleton {
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      gap: 10px;
+      background: linear-gradient(110deg, var(--surface-2) 25%, var(--surface-3) 48%, var(--surface-2) 72%);
+      background-size: 240% 100%;
+      animation: shimmerGlide 1.6s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .zero-cls-frame.loading .zero-cls-skeleton {
+      opacity: 1;
+    }
+
+    .zero-cls-frame.loading .zero-cls-media {
+      opacity: 0;
+      transform: scale(1.03);
+    }
+
+    .skel-bar {
+      height: 12px;
+      border-radius: 6px;
+      background: var(--border-strong);
+    }
+
+    @keyframes shimmerGlide {
+      0% { background-position: 100% 0; }
+      100% { background-position: -100% 0; }
+    }
+
+    /* 1px Media Inner-Border Shield */
+    .media-shield-overlay {
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      pointer-events: none;
+      box-shadow: inset 0 0 0 1px var(--media-shield);
+      transition: box-shadow 260ms var(--ease-spring);
+    }
+
+    .zero-cls-frame.inspect-shield .media-shield-overlay {
+      box-shadow: inset 0 0 0 2px var(--accent), inset 0 0 0 6px var(--accent-soft);
+    }
+
+    /* =========================================================================
+       SECTION 5: REAL-DEVICE PIXEL TELEMETRY & "花开花谢 1.0" ACCEPTANCE PANEL
+       ========================================================================= */
+    .telemetry-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: calc(14px * var(--density));
+    }
+
+    .telemetry-kpi {
+      background: var(--surface-inset);
+      border: 1px solid var(--border);
+      border-radius: var(--r-in);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .kpi-label {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--ink-3);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+
+    .kpi-value {
+      font-family: var(--font-mono);
+      font-size: clamp(1.4rem, 2.3vw, 2rem);
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      color: var(--ok);
+    }
+
+    .kpi-value.fail {
+      color: hsl(6, 78%, 56%);
+    }
+
+    .kpi-sub {
+      font-size: 12px;
+      color: var(--ink-2);
+    }
+
+    .acceptance-banner {
+      margin-top: 16px;
+      padding: 14px 16px;
+      border-radius: var(--r-in);
+      background: var(--ok-soft);
+      border: 1px solid hsla(152, 62%, 44%, 0.36);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .acceptance-title {
+      font-family: var(--font-mono);
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--ok);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .footer-note {
+      margin-top: 36px;
+      padding-top: 20px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      color: var(--ink-3);
+    }
+
+    /* Reduced Motion Full Support */
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+      .reveal {
+        opacity: 1 !important;
+        transform: none !important;
+      }
+    }
+
+    /* Responsive Breakpoints */
+    @media (max-width: 980px) {
+      .seeds-layout,
+      .two-col-grid {
+        grid-template-columns: 1fr;
+      }
+      .hero-telemetry-strip,
+      .telemetry-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 768px) {
+      .stage {
+        padding: 36px 26px 88px;
+      }
+      .hero {
+        gap: 36px;
+        margin-bottom: 56px;
+      }
+      .craft-card {
+        padding: 18px;
+      }
+      h1 {
+        font-size: 1.95rem;
+        line-height: 1.12;
+      }
+      .lead-copy {
+        font-size: 13.5px;
+        margin-top: 12px;
+      }
+      .hero-instrument-head {
+        padding: 12px;
+        margin-bottom: 12px;
+      }
+      .hero-big-readout {
+        font-size: 1.85rem;
+      }
+      .hero-dial-badge {
+        width: 58px;
+        height: 58px;
+      }
+      .section-block {
+        margin-bottom: 56px;
+      }
+      .qa-toolbar {
+        gap: 6px;
+      }
+      .tool-pill {
+        padding: 5px 9px;
+        font-size: 11px;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .shotgun-grid,
+      .btn-suite-grid {
+        grid-template-columns: 1fr;
+      }
+      .telemetry-grid {
+        grid-template-columns: 1fr;
+      }
+      .topbar-inner {
+        padding: 10px 18px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- TOP STICKY BAR: BRAND + VISUAL DIRECTOR DOUBLE-BLIND QA FILTERS + BIPOLAR PHYSICS -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand-cluster">
+        <div class="brand-mark" aria-hidden="true">AV</div>
+        <div class="brand-title">
+          <span>APEX VISUAL</span>
+          <span class="version-chip">1.0 FLAGSHIP</span>
+        </div>
+      </div>
+
+      <div class="qa-toolbar" role="toolbar" aria-label="视觉总监双盲安检与明暗物理切换">
+        <button id="btnSquint" class="tool-pill" type="button" aria-pressed="false" title="眯眼 4px 模糊测试视觉层级">
+          <span class="led-dot"></span>眯眼 4px 模糊
+        </button>
+        <button id="btnGrayscale" class="tool-pill" type="button" aria-pressed="false" title="纯灰度骨架测试明度对比">
+          <span class="led-dot"></span>纯灰度骨架
+        </button>
+        <button id="btnTheme" class="tool-pill" type="button" aria-pressed="false" title="切换暗黑顶光浮雕与浅色纸面染色影">
+          <span class="led-dot live-ok"></span><span id="themeLabel">暗黑顶光浮雕</span>
+        </button>
+      </div>
+    </div>
+    <div class="scroll-beam-track" aria-hidden="true">
+      <div id="scrollBeam" class="scroll-beam-fill"></div>
+    </div>
+  </header>
+
+  <main id="mainStage" class="stage">
+    <!-- HERO SECTION: SYMMETRICAL EDITORIAL MASTHEAD + LIVE TELEMETRY STRIP -->
+    <section class="hero reveal">
+      <div class="hero-masthead">
+        <span class="eyebrow">Parametric Craft &amp; Second-Order Physics</span>
+        <h1>零预设视觉基因，<br />真实二阶弹簧物理。</h1>
+        <p class="lead-copy" style="max-width: 58ch; text-align: center;">
+          整页 OKLCH 感知材质、同心圆角几何、全页高光矢量与二阶阻尼弹簧均由实时方程驱动。拖动种子、转动旋钮或甩出磁吸卡片，即时验收真机像素级零缺陷指标。
+        </p>
+        <div class="arena-actions" style="justify-content: center; margin-top: 22px;">
+          <a href="#dna-workshop" class="craft-btn" style="text-decoration: none;">进入基因工坊</a>
+          <a href="#physics-lab" class="craft-btn secondary" style="text-decoration: none;">测试二阶弹簧</a>
+          <a href="#telemetry-panel" class="craft-btn secondary" style="text-decoration: none;">花开花谢 1.0 验收</a>
+        </div>
+      </div>
+
+      <div class="hero-telemetry-strip telemetry-row">
+        <div class="metric-pill telemetry-card">
+          <span class="metric-k">当前艺术方向</span>
+          <span id="heroDirectionVal" class="metric-v">精密仪器</span>
+        </div>
+        <div class="metric-pill telemetry-card">
+          <span class="metric-k">全页受光高光角</span>
+          <span id="heroLightVal" class="metric-v">135°</span>
+        </div>
+        <div class="metric-pill telemetry-card">
+          <span class="metric-k">二阶阻尼比 ζ</span>
+          <span id="heroZetaVal" class="metric-v">0.69 · 欠阻尼</span>
+        </div>
+        <div class="metric-pill telemetry-card">
+          <span class="metric-k">真机像素验收</span>
+          <span id="heroAuditVal" class="metric-v" style="color: var(--ok);">PASS · 0 碰撞</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 1: ZERO-PRESET PARAMETRIC VISUAL DNA WORKSHOP -->
+    <section id="dna-workshop" class="section-block reveal">
+      <div class="section-header" style="flex-direction: column; align-items: center; text-align: center; gap: 8px;">
+        <span class="eyebrow" style="margin-bottom: 0;">01 / Zero-Preset Parametric DNA</span>
+        <h2>参数化视觉基因实时工坊</h2>
+        <div class="section-meta">5 ROOT SEEDS · 3 SHOTGUN DIRECTIONS · OKLCH LIVE</div>
+      </div>
+
+      <div class="craft-card telemetry-card">
+        <!-- 3 Parallel Art Direction Shotgun Snapshots -->
+        <div class="shotgun-grid" role="group" aria-label="平行孤品艺术方向快照">
+          <button class="shotgun-btn active" type="button" data-shotgun="instrument">
+            <span class="shotgun-tag">SHOTGUN 01 · DARK RELIEF</span>
+            <span class="shotgun-name">精密仪器</span>
+            <span class="shotgun-desc">Space Grotesk · 22° 信号朱砂 · R10 · k340</span>
+          </button>
+          <button class="shotgun-btn" type="button" data-shotgun="artbook">
+            <span class="shotgun-tag">SHOTGUN 02 · PAPER SHADOW</span>
+            <span class="shotgun-name">高定艺术画册</span>
+            <span class="shotgun-desc">Instrument Serif · 36° 琥珀纸面 · R22 · k160</span>
+          </button>
+          <button class="shotgun-btn" type="button" data-shotgun="brutalist">
+            <span class="shotgun-tag">SHOTGUN 03 · SPATIAL RAW</span>
+            <span class="shotgun-name">先锋空间粗野</span>
+            <span class="shotgun-desc">Syne + Mono · 152° 磷光翠 · R2 · k480</span>
+          </button>
+        </div>
+
+        <!-- Z-Pattern Counterbalance: Concentric Corner Live Proof LEFT + 5 Root Seed Sliders RIGHT -->
+        <div class="seeds-layout">
+          <!-- Concentric Inner Radius Live Proof -->
+          <div class="geometry-box">
+            <div class="concentric-stage">
+              <div class="concentric-outer">
+                <div class="concentric-inner">
+                  <div style="font-weight: 700; margin-bottom: 4px;">同心内圆角实时派生</div>
+                  <div id="concentricFormula">R_in = max(0, 14 - 8) = 6px</div>
+                </div>
+              </div>
+            </div>
+            <div class="formula-strip">
+              <div class="metric-pill">
+                <span class="metric-k">临界阻尼 c_crit</span>
+                <span id="critDampVal" class="metric-v">34.6 N·s/m</span>
+              </div>
+              <div class="metric-pill">
+                <span class="metric-k">自然频率 ω₀</span>
+                <span id="omegaVal" class="metric-v">17.3 rad/s</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="seed-list">
+            <div class="seed-row">
+              <div class="seed-head">
+                <label class="seed-label" for="seedHue">1. 品牌主色相 Hue</label>
+                <span id="valHue" class="seed-val">22°</span>
+              </div>
+              <input id="seedHue" class="dna-slider hue-track" type="range" min="0" max="360" step="1" value="22" />
+            </div>
+
+            <div class="seed-row">
+              <div class="seed-head">
+                <label class="seed-label" for="seedRadius">2. 体量圆角基数 R_out</label>
+                <span id="valRadius" class="seed-val">14px → R_in 6px</span>
+              </div>
+              <input id="seedRadius" class="dna-slider" type="range" min="0" max="28" step="1" value="14" />
+            </div>
+
+            <div class="seed-row">
+              <div class="seed-head">
+                <label class="seed-label" for="seedDensity">3. 空间模数密度 Density</label>
+                <span id="valDensity" class="seed-val">1.00× (Pad 20px)</span>
+              </div>
+              <input id="seedDensity" class="dna-slider" type="range" min="0.78" max="1.28" step="0.02" value="1" />
+            </div>
+
+            <div class="seed-row">
+              <div class="seed-head">
+                <label class="seed-label" for="seedStiffness">4. 弹簧刚度 k (Stiffness)</label>
+                <span id="valStiffness" class="seed-val">300 N/m</span>
+              </div>
+              <input id="seedStiffness" class="dna-slider" type="range" min="80" max="600" step="5" value="300" />
+            </div>
+
+            <div class="seed-row">
+              <div class="seed-head">
+                <label class="seed-label" for="seedDamping">5. 弹簧阻尼 c (Damping)</label>
+                <span id="valDamping" class="seed-val">24 N·s/m</span>
+              </div>
+              <input id="seedDamping" class="dna-slider" type="range" min="6" max="48" step="1" value="24" />
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 2: TRUE 2ND-ORDER SPRING PHYSICS + REAL-TIME OSCILLOSCOPE -->
+    <section id="physics-lab" class="section-block reveal">
+      <div class="section-header">
+        <div>
+          <span class="eyebrow">02 / True 2nd-Order Spring Physics</span>
+          <h2>磁吸弹簧卡片与实时波形示波器</h2>
+        </div>
+        <div class="section-meta">F = -k·x - c·v · INTERRUPTIBLE VELOCITY INHERITANCE</div>
+      </div>
+
+      <div class="two-col-grid telemetry-row">
+        <!-- Draggable Magnetic Spring Card -->
+        <article class="craft-card telemetry-card">
+          <h3>可拖拽甩出磁吸卡片（支持中途打断继承速度）</h3>
+          <p style="margin: 0 0 12px; font-size: 13px; color: var(--ink-2);">
+            按住卡片任意拖曳甩出；在回弹振荡中途再次抓取并轻甩，物理内核将无缝继承瞬时速度矢量。
+          </p>
+          <div id="springArena" class="spring-arena">
+            <div class="spring-crosshair-x"></div>
+            <div class="spring-crosshair-y"></div>
+            <svg class="spring-tether-svg" viewBox="0 0 400 290" preserveAspectRatio="none" aria-hidden="true">
+              <line id="tetherLine" x1="200" y1="145" x2="200" y2="145" stroke="currentColor" stroke-width="1.5" stroke-dasharray="4 4" style="color: var(--accent); opacity: 0.72;" />
+              <circle cx="200" cy="145" r="4" fill="currentColor" style="color: var(--accent);" />
+            </svg>
+            <div id="magneticCard" class="magnetic-card" role="application" aria-label="可拖拽磁吸弹簧卡片">
+              <div class="magnetic-badge">
+                <span>SPRING BODY</span>
+                <span id="cardStateLabel">IDLE</span>
+              </div>
+              <div class="magnetic-title">按住拖拽或甩出</div>
+              <div id="cardCoords" class="magnetic-readout">x: 0.0px · y: 0.0px</div>
+              <div id="cardVel" class="magnetic-readout">v: 0 px/s</div>
+            </div>
+          </div>
+          <div class="arena-actions">
+            <button id="btnImpulseX" class="craft-btn" type="button">施加水平脉冲</button>
+            <button id="btnFlingDiag" class="craft-btn secondary" type="button">斜向甩出</button>
+            <button id="btnSpringReset" class="craft-btn secondary" type="button">归零复位</button>
+          </div>
+        </article>
+
+        <!-- Real-Time Oscilloscope Canvas -->
+        <article class="craft-card telemetry-card">
+          <h3>实时二阶物理波形示波器 Canvas</h3>
+          <p style="margin: 0 0 12px; font-size: 13px; color: var(--ink-2);">
+            同步绘制磁吸卡片的位移 x(t) 与速度 v(t) 实时波形；拖动上方 k / c 滑块可即时观察过冲与收敛变化。
+          </p>
+          <div class="osc-wrap">
+            <canvas id="oscCanvas" aria-label="实时弹簧物理波形示波器"></canvas>
+          </div>
+          <div class="osc-legend">
+            <div class="legend-items">
+              <span><i class="legend-dot" style="background: var(--accent);"></i>位移 x(t)</span>
+              <span><i class="legend-dot" style="background: var(--accent-comp);"></i>速度 v(t)</span>
+            </div>
+            <span id="oscStats">峰值过冲: 0.0% · 能量: 0.0</span>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- SECTION 3: 1% BRAND SIGNATURE — PRECISION KNOB & +7% OPTICAL PLAY BUTTON -->
+    <section class="section-block reveal">
+      <div class="section-header">
+        <div>
+          <span class="eyebrow">03 / 1% Brand Signature Craft</span>
+          <h2>精密工业阻尼旋钮与光学重心 +7% Play 钮</h2>
+        </div>
+        <div class="section-meta">GLOBAL SPECULAR COUPLING · OPTICAL MASS BALANCE</div>
+      </div>
+
+      <div class="two-col-grid telemetry-row">
+        <!-- Precision Industrial Damping Knob -->
+        <article class="craft-card telemetry-card">
+          <h3>精密工业阻尼旋钮（实时联动全页卡片受光高光角）</h3>
+          <p style="margin: 0 0 10px; font-size: 13px; color: var(--ink-2);">
+            拖拽旋转或滚动滚轮调节全局光源方向，全页所有卡片的顶光高光渐变将同步偏转。
+          </p>
+          <div class="knob-stage">
+            <div id="knobHousing" class="knob-housing">
+              <svg class="knob-ring-svg" viewBox="0 0 168 168" aria-hidden="true" id="knobTicksSvg"></svg>
+              <div id="knobDial" class="knob-dial" tabindex="0" role="slider" aria-label="全局受光高光角旋钮" aria-valuemin="0" aria-valuemax="360" aria-valuenow="135">
+                <div class="knob-cap">
+                  <div class="knob-pointer"></div>
+                </div>
+              </div>
+            </div>
+            <div class="knob-telemetry">
+              <div class="metric-k">GLOBAL SPECULAR VECTOR</div>
+              <div id="knobDegVal" class="knob-deg">135°</div>
+              <div id="knobSectorVal" class="section-meta">顶左斜射光 · OVERHEAD NW</div>
+              <div class="arena-actions" style="margin-top: 6px;">
+                <button id="btnKnobPrev" class="craft-btn secondary" type="button">-30°</button>
+                <button id="btnKnobNext" class="craft-btn secondary" type="button">+30°</button>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <!-- Optical Center +7% Play Button -->
+        <article class="craft-card telemetry-card">
+          <h3>光学重心 +7% 居中 Play 钮与视觉平衡校准</h3>
+          <p style="margin: 0 0 10px; font-size: 13px; color: var(--ink-2);">
+            三角形的视觉重心偏左，纯几何居中会显得塌陷。切换辅助线对比 0% 几何居中与 +7% 光学重心校准。
+          </p>
+          <div class="optical-stage">
+            <div id="playRig" class="play-rig show-guides">
+              <div class="play-wave"></div>
+              <div class="play-wave w2"></div>
+              <button id="opticalPlayBtn" class="optical-play-btn" type="button" aria-pressed="false" aria-label="光学重心播放按钮">
+                <svg id="playGlyph" class="play-glyph optical-shift" viewBox="0 0 36 36" fill="currentColor" aria-hidden="true">
+                  <polygon id="playTri" points="9,6 30,18 9,30"></polygon>
+                </svg>
+              </button>
+              <svg class="optical-guides" viewBox="0 0 132 132" aria-hidden="true">
+                <line x1="66" y1="8" x2="66" y2="124" stroke="currentColor" stroke-width="1" stroke-dasharray="3 3" style="color: var(--ink-1); opacity: 0.48;" />
+                <line x1="8" y1="66" x2="124" y2="66" stroke="currentColor" stroke-width="1" stroke-dasharray="3 3" style="color: var(--ink-1); opacity: 0.48;" />
+                <circle cx="66" cy="66" r="48" fill="none" stroke="currentColor" stroke-width="1" style="color: var(--accent); opacity: 0.55;" />
+              </svg>
+            </div>
+            <div class="arena-actions" style="justify-content: center; margin-top: 0;">
+              <button id="btnToggleOptical" class="craft-btn" type="button">当前：光学重心 +7%</button>
+              <button id="btnToggleGuides" class="craft-btn secondary" type="button">隐藏辅助线</button>
+            </div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- SECTION 4: 6-STATE BUTTON SUITE, FLIP SEGMENTED, SPRING STACK, ZERO-CLS -->
+    <section class="section-block reveal">
+      <div class="section-header">
+        <div>
+          <span class="eyebrow">04 / Tactile Component Craft</span>
+          <h2>6 态按钮、FLIP 滑块、景深通知栈与 Zero-CLS 护盾</h2>
+        </div>
+        <div class="section-meta">6 STATES · FLIP SPRING · DEPTH STACK · 1PX MEDIA SHIELD</div>
+      </div>
+
+      <!-- Row A: 6-State Button Suite + FLIP Segmented Controller -->
+      <div class="two-col-grid telemetry-row" style="margin-bottom: var(--gap);">
+        <article class="craft-card telemetry-card">
+          <h3>完整 6 态按钮工艺套件</h3>
+          <p style="margin: 0; font-size: 13px; color: var(--ink-2);">
+            覆盖静态、悬停抬升、按压回弹、键盘焦点、有机脉冲加载与失能降级 6 种物理态。
+          </p>
+          <div class="btn-suite-grid">
+            <div class="state-cell">
+              <button id="demoBtnDefault" class="craft-btn" type="button">确认执行</button>
+              <span class="state-caption">01 Default</span>
+            </div>
+            <div class="state-cell">
+              <button id="demoBtnHover" class="craft-btn is-hover-demo" type="button">悬停抬升</button>
+              <span class="state-caption">02 Hover</span>
+            </div>
+            <div class="state-cell">
+              <button id="demoBtnActive" class="craft-btn is-active-demo" type="button">按压回弹</button>
+              <span class="state-caption">03 Active</span>
+            </div>
+            <div class="state-cell">
+              <button id="demoBtnFocus" class="craft-btn is-focus-demo" type="button">键盘焦点</button>
+              <span class="state-caption">04 Focus</span>
+            </div>
+            <div class="state-cell">
+              <button id="demoBtnLoading" class="craft-btn is-loading" type="button">
+                <span class="spinner-ring" aria-hidden="true"></span>同步中
+              </button>
+              <span class="state-caption">05 Loading</span>
+            </div>
+            <div class="state-cell">
+              <button class="craft-btn" type="button" disabled>已锁定</button>
+              <span class="state-caption">06 Disabled</span>
+            </div>
+          </div>
+          <div class="arena-actions">
+            <button id="btnLiveLoading" class="craft-btn secondary" type="button">触发真实 Loading 脉冲周期</button>
+          </div>
+        </article>
+
+        <article class="craft-card telemetry-card">
+          <h3>FLIP 共享滑块分段控制器</h3>
+          <p style="margin: 0; font-size: 13px; color: var(--ink-2);">
+            点击切换选项卡时，底层滑块以实测坐标与当前 k / c 二阶弹簧方程平滑滑移，无生硬跳变。
+          </p>
+          <div id="segmentedShell" class="segmented-shell" role="tablist" aria-label="工艺维度分段控制">
+            <div id="segmentedPill" class="segmented-pill" aria-hidden="true"></div>
+            <button class="seg-tab" type="button" role="tab" aria-selected="true" data-tab="0">物理内核</button>
+            <button class="seg-tab" type="button" role="tab" aria-selected="false" data-tab="1">光学材质</button>
+            <button class="seg-tab" type="button" role="tab" aria-selected="false" data-tab="2">版式网格</button>
+            <button class="seg-tab" type="button" role="tab" aria-selected="false" data-tab="3">像素遥测</button>
+          </div>
+          <div class="seg-panel inner-well">
+            <div>
+              <div id="segPanelBadge" class="shotgun-tag">SPRING SOLVER · SEMI-IMPLICIT EULER</div>
+              <h3 id="segPanelTitle" style="margin-top: 4px;">实时积分二阶阻尼振子</h3>
+              <p id="segPanelBody" style="margin: 6px 0 0; font-size: 13px; color: var(--ink-2);">
+                以固定时间步长上限积分加速度 a = (-k·x - c·v) / m，保证在 60Hz / 120Hz 高刷屏与中途打断拖拽时均可保持能量连续与手感一致。
+              </p>
+            </div>
+            <div id="segPanelStat" class="section-meta">当前滑块弹簧参数：k = 300 N/m · c = 24 N·s/m</div>
+          </div>
+        </article>
+      </div>
+
+      <!-- Row B: Spring Depth Notification Stack + Zero-CLS Skeleton & 1px Media Shield -->
+      <div class="two-col-grid telemetry-row">
+        <article class="craft-card telemetry-card">
+          <h3>弹簧景深层叠通知栈</h3>
+          <p style="margin: 0; font-size: 13px; color: var(--ink-2);">
+            完全替代浏览器原生弹窗；支持景深层叠、一键展开与点击任意通知弹簧消散重排。
+          </p>
+          <div class="arena-actions" style="margin-top: 12px;">
+            <button id="btnPushToast" class="craft-btn" type="button">发射新通知</button>
+            <button id="btnToggleStack" class="craft-btn secondary" type="button">展开层叠栈</button>
+          </div>
+          <div id="toastStage" class="stack-stage" aria-live="polite"></div>
+        </article>
+
+        <article class="craft-card telemetry-card">
+          <h3>Zero-CLS 骨架变身与 1px 媒体内描边护盾</h3>
+          <p style="margin: 0; font-size: 13px; color: var(--ink-2);">
+            固定 16:9 纵横比容器确保加载前后 CLS 严格为 0.000；1px 内描边护盾防止浅/暗媒体边缘与背景融化。
+          </p>
+          <div id="zeroClsFrame" class="zero-cls-frame">
+            <div class="zero-cls-skeleton" aria-hidden="true">
+              <div class="skel-bar" style="width: 36%;"></div>
+              <div class="skel-bar" style="width: 72%; height: 18px;"></div>
+              <div class="skel-bar" style="width: 54%;"></div>
+            </div>
+            <div class="zero-cls-media">
+              <svg id="mediaArtwork" viewBox="0 0 640 360" width="100%" height="100%" preserveAspectRatio="xMidYMid slice" aria-label="参数化光学媒体画作">
+                <defs>
+                  <linearGradient id="artBg" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop id="artStop1" offset="0%" stop-color="hsl(22, 24%, 14%)" />
+                    <stop id="artStop2" offset="55%" stop-color="hsl(22, 34%, 22%)" />
+                    <stop id="artStop3" offset="100%" stop-color="hsl(22, 62%, 44%)" />
+                  </linearGradient>
+                  <radialGradient id="artGlow" cx="68%" cy="34%" r="48%">
+                    <stop id="artGlow1" offset="0%" stop-color="hsla(22, 92%, 74%, 0.78)" />
+                    <stop id="artGlow2" offset="100%" stop-color="hsla(22, 92%, 74%, 0)" />
+                  </radialGradient>
+                </defs>
+                <rect width="640" height="360" fill="url(#artBg)" />
+                <circle cx="430" cy="126" r="165" fill="url(#artGlow)" />
+                <g stroke="hsla(0,0%,100%,0.22)" fill="none" stroke-width="1">
+                  <circle cx="430" cy="126" r="64" />
+                  <circle cx="430" cy="126" r="112" stroke-dasharray="4 6" />
+                  <line x1="0" y1="268" x2="640" y2="268" />
+                  <line x1="180" y1="0" x2="180" y2="360" />
+                </g>
+                <text x="28" y="308" fill="hsla(0,0%,100%,0.92)" font-family="JetBrains Mono, monospace" font-size="13" letter-spacing="2">ZERO-CLS · 1PX INNER BORDER SHIELD</text>
+                <text x="28" y="332" fill="hsla(0,0%,100%,0.64)" font-family="JetBrains Mono, monospace" font-size="11">16:9 LOCKED CONTAINER · ADAPTIVE HUE CHROMATICS</text>
+              </svg>
+            </div>
+            <div class="media-shield-overlay" aria-hidden="true"></div>
+          </div>
+          <div class="arena-actions">
+            <button id="btnMorphSkeleton" class="craft-btn" type="button">触发 Zero-CLS 骨架变身</button>
+            <button id="btnInspectShield" class="craft-btn secondary" type="button">高亮 1px 内描边护盾</button>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- SECTION 5: REAL-DEVICE PIXEL TELEMETRY & "花开花谢 1.0" ACCEPTANCE PANEL -->
+    <section id="telemetry-panel" class="section-block reveal">
+      <div class="section-header">
+        <div>
+          <span class="eyebrow">05 / Real-Device Pixel Telemetry</span>
+          <h2>真机像素遥测与「花开花谢 1.0」验收面板</h2>
+        </div>
+        <div class="section-meta">LIVE GETBOUNDINGCLIENTRECT() GEOMETRY AUDITOR</div>
+      </div>
+
+      <div class="craft-card telemetry-card">
+        <div class="telemetry-grid">
+          <div class="telemetry-kpi">
+            <span class="kpi-label">重叠碰撞监测</span>
+            <span id="kpiOverlap" class="kpi-value">0 处</span>
+            <span class="kpi-sub">全部卡片两两矩形相交检测</span>
+          </div>
+          <div class="telemetry-kpi">
+            <span class="kpi-label">同行卡片底线偏差</span>
+            <span id="kpiBaseline" class="kpi-value">0.0px</span>
+            <span class="kpi-sub">同行并排卡片 bottom 极差</span>
+          </div>
+          <div class="telemetry-kpi">
+            <span class="kpi-label">横向溢出监测</span>
+            <span id="kpiOverflow" class="kpi-value">0px</span>
+            <span class="kpi-sub">scrollWidth - clientWidth 净值</span>
+          </div>
+          <div class="telemetry-kpi">
+            <span class="kpi-label">视口与动效偏好</span>
+            <span id="kpiViewport" class="kpi-value" style="color: var(--ink-1); font-size: 1.25rem;">--</span>
+            <span id="kpiMotionPref" class="kpi-sub">prefers-reduced-motion: no-preference</span>
+          </div>
+        </div>
+
+        <div id="acceptanceBanner" class="acceptance-banner">
+          <div class="acceptance-title">
+            <span class="led-dot live-ok"></span>
+            <span id="acceptanceText">「花开花谢 1.0」实时像素验收通过 — 0 碰撞 · 0.0px 底线偏差 · 0px 横向溢出</span>
+          </div>
+          <button id="btnRunAudit" class="craft-btn secondary" type="button">重新全量扫描</button>
+        </div>
+      </div>
+    </section>
+
+    <footer class="footer-note">
+      <span>APEX VISUAL 1.0 · PARAMETRIC VISUAL DNA &amp; CINEMATIC PHYSICS</span>
+      <span id="footerAuditStamp">TELEMETRY ACTIVE</span>
+    </footer>
+  </main>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const root = document.documentElement;
+      const stage = document.getElementById('mainStage');
+      const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+      /* =======================================================================
+         STATE MODEL
+         ======================================================================= */
+      const state = {
+        hue: 22,
+        radius: 14,
+        density: 1.0,
+        stiffness: 300,
+        damping: 24,
+        theme: 'dark',
+        direction: 'instrument',
+        lightAngle: 135,
+        opticalShift: true,
+        showGuides: true,
+        isPlaying: false,
+        activeTab: 0,
+        stackExpanded: false,
+        inspectShield: false
+      };
+
+      const SHOTGUN_PRESETS = {
+        instrument: {
+          name: '精密仪器',
+          theme: 'dark',
+          hue: 22,
+          radius: 10,
+          density: 1.0,
+          stiffness: 340,
+          damping: 26,
+          lightAngle: 135
+        },
+        artbook: {
+          name: '高定艺术画册',
+          theme: 'light',
+          hue: 36,
+          radius: 22,
+          density: 1.18,
+          stiffness: 160,
+          damping: 18,
+          lightAngle: 152
+        },
+        brutalist: {
+          name: '先锋空间粗野',
+          theme: 'dark',
+          hue: 152,
+          radius: 2,
+          density: 0.9,
+          stiffness: 480,
+          damping: 22,
+          lightAngle: 112
+        }
+      };
+
+      /* =======================================================================
+         1. PARAMETRIC VISUAL DNA ENGINE (5 ROOT SEEDS + SHOTGUN + THEME)
+         ======================================================================= */
+      const seedHue = document.getElementById('seedHue');
+      const seedRadius = document.getElementById('seedRadius');
+      const seedDensity = document.getElementById('seedDensity');
+      const seedStiffness = document.getElementById('seedStiffness');
+      const seedDamping = document.getElementById('seedDamping');
+
+      const valHue = document.getElementById('valHue');
+      const valRadius = document.getElementById('valRadius');
+      const valDensity = document.getElementById('valDensity');
+      const valStiffness = document.getElementById('valStiffness');
+      const valDamping = document.getElementById('valDamping');
+      const concentricFormula = document.getElementById('concentricFormula');
+      const critDampVal = document.getElementById('critDampVal');
+      const omegaVal = document.getElementById('omegaVal');
+      const heroDirectionVal = document.getElementById('heroDirectionVal');
+      const heroLightVal = document.getElementById('heroLightVal');
+      const heroZetaVal = document.getElementById('heroZetaVal');
+      const themeLabel = document.getElementById('themeLabel');
+      const segPanelStat = document.getElementById('segPanelStat');
+
+      function applyVisualDNA() {
+        const padPx = Math.round(20 * state.density);
+        const padInset = Math.round(8 * state.density);
+        const rIn = Math.max(0, state.radius - padInset);
+
+        root.style.setProperty('--h', String(state.hue));
+        root.style.setProperty('--radius-outer', state.radius + 'px');
+        root.style.setProperty('--pad-outer', padInset + 'px');
+        root.style.setProperty('--radius-inner', rIn + 'px');
+        root.style.setProperty('--r-out', state.radius + 'px');
+        root.style.setProperty('--r-in', rIn + 'px');
+        root.style.setProperty('--pad-px', String(padPx));
+        root.style.setProperty('--density', state.density.toFixed(2));
+        root.style.setProperty('--spring-k', String(state.stiffness));
+        root.style.setProperty('--spring-c', String(state.damping));
+        root.style.setProperty('--light-angle', state.lightAngle.toFixed(1) + 'deg');
+
+        root.setAttribute('data-theme', state.theme);
+        root.setAttribute('data-direction', state.direction);
+
+        // Update readouts
+        valHue.textContent = state.hue + '°';
+        valRadius.textContent = state.radius + 'px → R_in ' + rIn + 'px';
+        valDensity.textContent = state.density.toFixed(2) + '× (Pad ' + padPx + 'px)';
+        valStiffness.textContent = state.stiffness + ' N/m';
+        valDamping.textContent = state.damping + ' N·s/m';
+        concentricFormula.textContent = 'R_in = max(0, ' + state.radius + ' - ' + padInset + ') = ' + rIn + 'px';
+
+        // Spring physics derived metrics (m = 1 kg)
+        const omega = Math.sqrt(state.stiffness);
+        const cCrit = 2 * omega;
+        const zeta = state.damping / cCrit;
+        const regime = zeta < 0.96 ? '欠阻尼' : (zeta <= 1.05 ? '临界阻尼' : '过阻尼');
+
+        critDampVal.textContent = cCrit.toFixed(1) + ' N·s/m';
+        omegaVal.textContent = omega.toFixed(1) + ' rad/s';
+        heroZetaVal.textContent = zeta.toFixed(2) + ' · ' + regime;
+        heroDirectionVal.textContent = SHOTGUN_PRESETS[state.direction].name;
+        heroLightVal.textContent = Math.round(state.lightAngle) + '°';
+        themeLabel.textContent = state.theme === 'dark' ? '暗黑顶光浮雕' : '浅色纸面染色影';
+        segPanelStat.textContent = '当前滑块弹簧参数：k = ' + state.stiffness + ' N/m · c = ' + state.damping + ' N·s/m';
+
+        // Sync SVG media artwork hue
+        const artStop1 = document.getElementById('artStop1');
+        const artStop2 = document.getElementById('artStop2');
+        const artStop3 = document.getElementById('artStop3');
+        const artGlow1 = document.getElementById('artGlow1');
+        const artGlow2 = document.getElementById('artGlow2');
+        if (artStop1) {
+          artStop1.setAttribute('stop-color', 'hsl(' + state.hue + ', 26%, 13%)');
+          artStop2.setAttribute('stop-color', 'hsl(' + state.hue + ', 36%, 22%)');
+          artStop3.setAttribute('stop-color', 'hsl(' + state.hue + ', 64%, 44%)');
+          artGlow1.setAttribute('stop-color', 'hsla(' + state.hue + ', 92%, 74%, 0.78)');
+          artGlow2.setAttribute('stop-color', 'hsla(' + state.hue + ', 92%, 74%, 0)');
+        }
+
+        scheduleAudit();
+        updateSegmentedTarget(false);
+      }
+
+      function runWithViewTransition(fn) {
+        if (typeof document.startViewTransition === 'function' && !prefersReducedMotion.matches) {
+          document.startViewTransition(fn);
+        } else {
+          fn();
+        }
+      }
+
+      function syncSliderInputs() {
+        seedHue.value = String(state.hue);
+        seedRadius.value = String(state.radius);
+        seedDensity.value = String(state.density);
+        seedStiffness.value = String(state.stiffness);
+        seedDamping.value = String(state.damping);
+      }
+
+      seedHue.addEventListener('input', function () {
+        state.hue = Number(this.value);
+        applyVisualDNA();
+      });
+      seedRadius.addEventListener('input', function () {
+        state.radius = Number(this.value);
+        applyVisualDNA();
+      });
+      seedDensity.addEventListener('input', function () {
+        state.density = Number(this.value);
+        applyVisualDNA();
+      });
+      seedStiffness.addEventListener('input', function () {
+        state.stiffness = Number(this.value);
+        applyVisualDNA();
+      });
+      seedDamping.addEventListener('input', function () {
+        state.damping = Number(this.value);
+        applyVisualDNA();
+      });
+
+      // Shotgun Art Direction Snapshots
+      const shotgunButtons = document.querySelectorAll('.shotgun-btn');
+      shotgunButtons.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          const dir = btn.getAttribute('data-shotgun');
+          const preset = SHOTGUN_PRESETS[dir];
+          if (!preset) return;
+          runWithViewTransition(function () {
+            state.direction = dir;
+            state.theme = preset.theme;
+            state.hue = preset.hue;
+            state.radius = preset.radius;
+            state.density = preset.density;
+            state.stiffness = preset.stiffness;
+            state.damping = preset.damping;
+            knobTargetAngle = preset.lightAngle;
+            state.lightAngle = preset.lightAngle;
+            syncSliderInputs();
+            shotgunButtons.forEach(function (b) {
+              b.classList.toggle('active', b === btn);
+            });
+            applyVisualDNA();
+            renderKnobImmediate();
+          });
+        });
+      });
+
+      // Bipolar Light/Dark Physics Toggle
+      const btnTheme = document.getElementById('btnTheme');
+      btnTheme.addEventListener('click', function () {
+        runWithViewTransition(function () {
+          state.theme = state.theme === 'dark' ? 'light' : 'dark';
+          btnTheme.setAttribute('aria-pressed', String(state.theme === 'light'));
+          applyVisualDNA();
+        });
+      });
+
+      // Visual Director Double-Blind QA Filters
+      const btnSquint = document.getElementById('btnSquint');
+      const btnGrayscale = document.getElementById('btnGrayscale');
+      btnSquint.addEventListener('click', function () {
+        const next = btnSquint.getAttribute('aria-pressed') !== 'true';
+        btnSquint.setAttribute('aria-pressed', String(next));
+        stage.classList.toggle('qa-blur', next);
+      });
+      btnGrayscale.addEventListener('click', function () {
+        const next = btnGrayscale.getAttribute('aria-pressed') !== 'true';
+        btnGrayscale.setAttribute('aria-pressed', String(next));
+        stage.classList.toggle('qa-gray', next);
+      });
+
+      /* =======================================================================
+         2. TRUE 2ND-ORDER SPRING MAGNETIC CARD + OSCILLOSCOPE CANVAS
+         ======================================================================= */
+      const springArena = document.getElementById('springArena');
+      const magneticCard = document.getElementById('magneticCard');
+      const tetherLine = document.getElementById('tetherLine');
+      const cardStateLabel = document.getElementById('cardStateLabel');
+      const cardCoords = document.getElementById('cardCoords');
+      const cardVel = document.getElementById('cardVel');
+      const oscCanvas = document.getElementById('oscCanvas');
+      const oscCtx = oscCanvas.getContext('2d');
+      const oscStats = document.getElementById('oscStats');
+
+      const body = {
+        x: 0,
+        y: 0,
+        vx: 0,
+        vy: 0,
+        dragging: false,
+        pointerId: null,
+        grabOffsetX: 0,
+        grabOffsetY: 0,
+        history: [],
+        peakDisp: 0,
+        maxOpposite: 0
+      };
+
+      const oscSamplesX = new Float32Array(220);
+      const oscSamplesV = new Float32Array(220);
+
+      function resizeOscCanvas() {
+        const rect = oscCanvas.parentElement.getBoundingClientRect();
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        oscCanvas.width = Math.max(200, Math.floor(rect.width * dpr));
+        oscCanvas.height = Math.max(160, Math.floor(rect.height * dpr));
+        oscCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+
+      function pushOscSample(xVal, vVal) {
+        for (let i = 0; i < oscSamplesX.length - 1; i++) {
+          oscSamplesX[i] = oscSamplesX[i + 1];
+          oscSamplesV[i] = oscSamplesV[i + 1];
+        }
+        oscSamplesX[oscSamplesX.length - 1] = xVal;
+        oscSamplesV[oscSamplesV.length - 1] = vVal;
+      }
+
+      function drawOscilloscope() {
+        const w = oscCanvas.parentElement.clientWidth || 360;
+        const h = oscCanvas.parentElement.clientHeight || 290;
+        const midY = h / 2;
+
+        oscCtx.clearRect(0, 0, w, h);
+
+        // Graticule grid
+        const style = getComputedStyle(root);
+        const gridStroke = state.theme === 'dark' ? 'hsla(' + state.hue + ', 18%, 74%, 0.08)' : 'hsla(' + state.hue + ', 24%, 24%, 0.08)';
+        const axisStroke = state.theme === 'dark' ? 'hsla(' + state.hue + ', 22%, 78%, 0.22)' : 'hsla(' + state.hue + ', 24%, 24%, 0.22)';
+        const accentColor = style.getPropertyValue('--accent').trim() || 'hsl(22, 84%, 56%)';
+        const compColor = style.getPropertyValue('--accent-comp').trim() || 'hsl(184, 54%, 54%)';
+
+        oscCtx.strokeStyle = gridStroke;
+        oscCtx.lineWidth = 1;
+        for (let gx = 0; gx < w; gx += 36) {
+          oscCtx.beginPath();
+          oscCtx.moveTo(gx, 0);
+          oscCtx.lineTo(gx, h);
+          oscCtx.stroke();
+        }
+        for (let gy = 0; gy < h; gy += 36) {
+          oscCtx.beginPath();
+          oscCtx.moveTo(0, gy);
+          oscCtx.lineTo(w, gy);
+          oscCtx.stroke();
+        }
+
+        // Center zero axis
+        oscCtx.strokeStyle = axisStroke;
+        oscCtx.beginPath();
+        oscCtx.moveTo(0, midY);
+        oscCtx.lineTo(w, midY);
+        oscCtx.stroke();
+
+        // Velocity v(t) curve
+        oscCtx.strokeStyle = compColor;
+        oscCtx.lineWidth = 1.5;
+        oscCtx.beginPath();
+        for (let i = 0; i < oscSamplesV.length; i++) {
+          const px = (i / (oscSamplesV.length - 1)) * w;
+          const py = midY - Math.max(-midY + 14, Math.min(midY - 14, oscSamplesV[i] * 0.06));
+          if (i === 0) oscCtx.moveTo(px, py);
+          else oscCtx.lineTo(px, py);
+        }
+        oscCtx.stroke();
+
+        // Displacement x(t) curve
+        oscCtx.strokeStyle = accentColor;
+        oscCtx.lineWidth = 2.4;
+        oscCtx.beginPath();
+        for (let i = 0; i < oscSamplesX.length; i++) {
+          const px = (i / (oscSamplesX.length - 1)) * w;
+          const py = midY - Math.max(-midY + 14, Math.min(midY - 14, oscSamplesX[i] * 0.85));
+          if (i === 0) oscCtx.moveTo(px, py);
+          else oscCtx.lineTo(px, py);
+        }
+        oscCtx.stroke();
+
+        // Live phosphor head dot
+        const lastX = oscSamplesX[oscSamplesX.length - 1];
+        const headY = midY - Math.max(-midY + 14, Math.min(midY - 14, lastX * 0.85));
+        oscCtx.fillStyle = accentColor;
+        oscCtx.beginPath();
+        oscCtx.arc(w - 3, headY, 4, 0, Math.PI * 2);
+        oscCtx.fill();
+      }
+
+      magneticCard.addEventListener('pointerdown', function (e) {
+        e.preventDefault();
+        magneticCard.setPointerCapture(e.pointerId);
+        const arenaRect = springArena.getBoundingClientRect();
+        const cx = arenaRect.left + arenaRect.width / 2;
+        const cy = arenaRect.top + arenaRect.height / 2;
+        body.dragging = true;
+        body.pointerId = e.pointerId;
+        body.grabOffsetX = (e.clientX - cx) - body.x;
+        body.grabOffsetY = (e.clientY - cy) - body.y;
+        body.history = [{ x: body.x, y: body.y, t: performance.now() }];
+        magneticCard.classList.add('dragging');
+        cardStateLabel.textContent = 'DRAGGING';
+      });
+
+      magneticCard.addEventListener('pointermove', function (e) {
+        if (!body.dragging || e.pointerId !== body.pointerId) return;
+        const arenaRect = springArena.getBoundingClientRect();
+        const cx = arenaRect.left + arenaRect.width / 2;
+        const cy = arenaRect.top + arenaRect.height / 2;
+        const maxX = Math.max(40, arenaRect.width / 2 - 78);
+        const maxY = Math.max(30, arenaRect.height / 2 - 48);
+
+        const nextX = Math.max(-maxX, Math.min(maxX, (e.clientX - cx) - body.grabOffsetX));
+        const nextY = Math.max(-maxY, Math.min(maxY, (e.clientY - cy) - body.grabOffsetY));
+        const now = performance.now();
+
+        body.x = nextX;
+        body.y = nextY;
+        body.history.push({ x: nextX, y: nextY, t: now });
+        while (body.history.length > 6 && now - body.history[0].t > 90) {
+          body.history.shift();
+        }
+      });
+
+      function releaseCard(e) {
+        if (!body.dragging || e.pointerId !== body.pointerId) return;
+        body.dragging = false;
+        body.pointerId = null;
+        magneticCard.classList.remove('dragging');
+        cardStateLabel.textContent = 'SPRINGING';
+
+        if (body.history.length >= 2) {
+          const first = body.history[0];
+          const last = body.history[body.history.length - 1];
+          const dt = Math.max(0.012, (last.t - first.t) / 1000);
+          body.vx = Math.max(-2400, Math.min(2400, (last.x - first.x) / dt));
+          body.vy = Math.max(-2400, Math.min(2400, (last.y - first.y) / dt));
+        }
+        body.peakDisp = Math.hypot(body.x, body.y);
+        body.maxOpposite = 0;
+      }
+
+      magneticCard.addEventListener('pointerup', releaseCard);
+      magneticCard.addEventListener('pointercancel', releaseCard);
+
+      document.getElementById('btnImpulseX').addEventListener('click', function () {
+        body.x = 110;
+        body.y = 0;
+        body.vx = 520;
+        body.vy = 0;
+        body.peakDisp = 110;
+        body.maxOpposite = 0;
+        cardStateLabel.textContent = 'IMPULSE';
+      });
+
+      document.getElementById('btnFlingDiag').addEventListener('click', function () {
+        body.x = -86;
+        body.y = -52;
+        body.vx = -640;
+        body.vy = 480;
+        body.peakDisp = Math.hypot(body.x, body.y);
+        body.maxOpposite = 0;
+        cardStateLabel.textContent = 'FLING';
+      });
+
+      document.getElementById('btnSpringReset').addEventListener('click', function () {
+        body.x = 0;
+        body.y = 0;
+        body.vx = 0;
+        body.vy = 0;
+        body.peakDisp = 0;
+        body.maxOpposite = 0;
+        cardStateLabel.textContent = 'IDLE';
+      });
+
+      /* =======================================================================
+         3. PRECISION INDUSTRIAL DAMPING KNOB (GLOBAL LIGHT COUPLING)
+         ======================================================================= */
+      const knobHousing = document.getElementById('knobHousing');
+      const knobDial = document.getElementById('knobDial');
+      const knobTicksSvg = document.getElementById('knobTicksSvg');
+      const knobDegVal = document.getElementById('knobDegVal');
+      const knobSectorVal = document.getElementById('knobSectorVal');
+
+      // Generate 24 precision dial ticks around the housing
+      (function buildKnobTicks() {
+        const cx = 84;
+        const cy = 84;
+        let svgHtml = '';
+        for (let i = 0; i < 24; i++) {
+          const deg = i * 15;
+          const rad = (deg - 90) * Math.PI / 180;
+          const isMajor = i % 6 === 0;
+          const r1 = isMajor ? 69 : 73;
+          const r2 = 81;
+          const x1 = (cx + Math.cos(rad) * r1).toFixed(1);
+          const y1 = (cy + Math.sin(rad) * r1).toFixed(1);
+          const x2 = (cx + Math.cos(rad) * r2).toFixed(1);
+          const y2 = (cy + Math.sin(rad) * r2).toFixed(1);
+          svgHtml += '<line x1="' + x1 + '" y1="' + y1 + '" x2="' + x2 + '" y2="' + y2 + '" stroke="currentColor" stroke-width="' + (isMajor ? '2' : '1') + '" style="color: ' + (isMajor ? 'var(--accent)' : 'var(--ink-3)') + '; opacity: ' + (isMajor ? '0.9' : '0.45') + ';"/>';
+        }
+        knobTicksSvg.innerHTML = svgHtml;
+      })();
+
+      let knobAngle = 135;
+      let knobTargetAngle = 135;
+      let knobVel = 0;
+      let knobDragging = false;
+
+      function describeLightSector(deg) {
+        const d = ((deg % 360) + 360) % 360;
+        if (d < 45 || d >= 315) return '正北顶光 · OVERHEAD N';
+        if (d < 135) return '右上斜射光 · OVERHEAD NE';
+        if (d < 225) return '右下漫射光 · LOW SE';
+        return '顶左斜射光 · OVERHEAD NW';
+      }
+
+      function renderKnobImmediate() {
+        const norm = ((knobAngle % 360) + 360) % 360;
+        knobDial.style.transform = 'rotate(' + knobAngle.toFixed(2) + 'deg)';
+        knobDial.setAttribute('aria-valuenow', String(Math.round(norm)));
+        knobDegVal.textContent = Math.round(norm) + '°';
+        heroLightVal.textContent = Math.round(norm) + '°';
+        knobSectorVal.textContent = describeLightSector(norm);
+        root.style.setProperty('--light-angle', norm.toFixed(1) + 'deg');
+      }
+
+      function updateKnobFromPointer(e) {
+        const rect = knobHousing.getBoundingClientRect();
+        const cx = rect.left + rect.width / 2;
+        const cy = rect.top + rect.height / 2;
+        const raw = Math.atan2(e.clientY - cy, e.clientX - cx) * (180 / Math.PI) + 90;
+        const targetNorm = ((raw % 360) + 360) % 360;
+        const currentNorm = ((knobTargetAngle % 360) + 360) % 360;
+        let diff = targetNorm - currentNorm;
+        if (diff > 180) diff -= 360;
+        if (diff < -180) diff += 360;
+        knobTargetAngle += diff;
+      }
+
+      knobDial.addEventListener('pointerdown', function (e) {
+        e.preventDefault();
+        knobDial.setPointerCapture(e.pointerId);
+        knobDragging = true;
+        updateKnobFromPointer(e);
+      });
+      knobDial.addEventListener('pointermove', function (e) {
+        if (!knobDragging) return;
+        updateKnobFromPointer(e);
+      });
+      knobDial.addEventListener('pointerup', function () { knobDragging = false; });
+      knobDial.addEventListener('pointercancel', function () { knobDragging = false; });
+
+      knobDial.addEventListener('wheel', function (e) {
+        e.preventDefault();
+        knobTargetAngle += e.deltaY > 0 ? 15 : -15;
+      }, { passive: false });
+
+      knobDial.addEventListener('keydown', function (e) {
+        if (e.key === 'ArrowRight' || e.key === 'ArrowUp') {
+          e.preventDefault();
+          knobTargetAngle += 15;
+        } else if (e.key === 'ArrowLeft' || e.key === 'ArrowDown') {
+          e.preventDefault();
+          knobTargetAngle -= 15;
+        }
+      });
+
+      document.getElementById('btnKnobPrev').addEventListener('click', function () {
+        knobTargetAngle -= 30;
+      });
+      document.getElementById('btnKnobNext').addEventListener('click', function () {
+        knobTargetAngle += 30;
+      });
+
+      /* =======================================================================
+         3B. OPTICAL CENTER +7% PLAY BUTTON
+         ======================================================================= */
+      const playRig = document.getElementById('playRig');
+      const opticalPlayBtn = document.getElementById('opticalPlayBtn');
+      const playGlyph = document.getElementById('playGlyph');
+      const btnToggleOptical = document.getElementById('btnToggleOptical');
+      const btnToggleGuides = document.getElementById('btnToggleGuides');
+
+      opticalPlayBtn.addEventListener('click', function () {
+        state.isPlaying = !state.isPlaying;
+        playRig.classList.toggle('playing', state.isPlaying);
+        opticalPlayBtn.setAttribute('aria-pressed', String(state.isPlaying));
+        if (state.isPlaying) {
+          playGlyph.innerHTML = '<rect x="8" y="7" width="7" height="22" rx="2"></rect><rect x="21" y="7" width="7" height="22" rx="2"></rect>';
+          playGlyph.classList.remove('optical-shift');
+        } else {
+          playGlyph.innerHTML = '<polygon points="9,6 30,18 9,30"></polygon>';
+          playGlyph.classList.toggle('optical-shift', state.opticalShift);
+        }
+      });
+
+      btnToggleOptical.addEventListener('click', function () {
+        state.opticalShift = !state.opticalShift;
+        if (!state.isPlaying) {
+          playGlyph.classList.toggle('optical-shift', state.opticalShift);
+        }
+        btnToggleOptical.textContent = state.opticalShift ? '当前：光学重心 +7%' : '当前：几何居中 0%';
+      });
+
+      btnToggleGuides.addEventListener('click', function () {
+        state.showGuides = !state.showGuides;
+        playRig.classList.toggle('show-guides', state.showGuides);
+        btnToggleGuides.textContent = state.showGuides ? '隐藏辅助线' : '显示辅助线';
+      });
+
+      /* =======================================================================
+         4A. 6-STATE BUTTON LIVE CYCLE
+         ======================================================================= */
+      const btnLiveLoading = document.getElementById('btnLiveLoading');
+      const demoBtnDefault = document.getElementById('demoBtnDefault');
+      let liveLoadTimer = null;
+
+      function triggerLoadingCycle(targetBtn, idleLabel) {
+        if (liveLoadTimer) clearTimeout(liveLoadTimer);
+        targetBtn.classList.add('is-loading');
+        targetBtn.innerHTML = '<span class="spinner-ring" aria-hidden="true"></span>正在提交物理帧...';
+        liveLoadTimer = setTimeout(function () {
+          targetBtn.classList.remove('is-loading');
+          targetBtn.textContent = '已完成 ✓';
+          setTimeout(function () {
+            targetBtn.textContent = idleLabel;
+          }, 950);
+        }, 1500);
+      }
+
+      btnLiveLoading.addEventListener('click', function () {
+        triggerLoadingCycle(demoBtnDefault, '确认执行');
+      });
+
+      demoBtnDefault.addEventListener('click', function () {
+        pushNotification('01 Default 静态态', '顶缘高光棱 + 轻度染色投影待命。');
+      });
+      document.getElementById('demoBtnHover').addEventListener('click', function () {
+        pushNotification('02 Hover 悬停抬升', '使用过冲弹簧曲线抬升 2px 并增强染色影扩散。');
+      });
+      document.getElementById('demoBtnActive').addEventListener('click', function () {
+        pushNotification('03 Active 按压回弹', '触发 0.96 压缩形变与内嵌阴影，模拟机械微动开关。');
+      });
+      document.getElementById('demoBtnFocus').addEventListener('click', function () {
+        pushNotification('04 Focus-Visible 键盘焦点', '高对比度 2.5px 外偏移焦环，保障无障碍键盘导航。');
+      });
+      document.getElementById('demoBtnLoading').addEventListener('click', function () {
+        triggerLoadingCycle(demoBtnDefault, '确认执行');
+      });
+
+      /* =======================================================================
+         4B. FLIP SHARED-SLIDER SEGMENTED CONTROLLER (SPRING-DRIVEN)
+         ======================================================================= */
+      const segmentedShell = document.getElementById('segmentedShell');
+      const segmentedPill = document.getElementById('segmentedPill');
+      const segTabs = Array.from(segmentedShell.querySelectorAll('.seg-tab'));
+      const segPanelBadge = document.getElementById('segPanelBadge');
+      const segPanelTitle = document.getElementById('segPanelTitle');
+      const segPanelBody = document.getElementById('segPanelBody');
+
+      const TAB_DATA = [
+        {
+          badge: 'SPRING SOLVER · SEMI-IMPLICIT EULER',
+          title: '实时积分二阶阻尼振子',
+          body: '以固定时间步长上限积分加速度 a = (-k·x - c·v) / m，保证在 60Hz / 120Hz 高刷屏与中途打断拖拽时均可保持能量连续与手感一致。'
+        },
+        {
+          badge: 'OPTICAL MATERIAL · CHROMATIC SHADOWS',
+          title: '暗黑顶光浮雕 × 浅色多层染色影',
+          body: '彻底抛弃纯黑 #000 脏影，所有表面与阴影均随 Hue 种子自动着色；暗色模式叠加顶缘高光棱，浅色模式叠合三层纸面染色影。'
+        },
+        {
+          badge: 'CONCENTRIC GEOMETRY · MODULAR DENSITY',
+          title: '同心圆角派生与空间模数联动',
+          body: '严格遵循 R_in = max(0, R_out - Pad) 几何约束，无论外圆角与空间密度如何实时拖动，内外容器转角永远同心贴合。'
+        },
+        {
+          badge: 'PIXEL TELEMETRY · ZERO DEFECT GATE',
+          title: '内置真机像素级几何验收探针',
+          body: '通过 getBoundingClientRect() 自动巡检矩形碰撞、同行底线偏差与横向溢出，确保每一次参数变更都维持 0 碰撞与 0.0px 对齐。'
+        }
+      ];
+
+      const pillSpring = { x: 4, vx: 0, w: 80, vw: 0, targetX: 4, targetW: 80 };
+
+      function updateSegmentedTarget(animate) {
+        const activeBtn = segTabs[state.activeTab];
+        if (!activeBtn) return;
+        const shellRect = segmentedShell.getBoundingClientRect();
+        const btnRect = activeBtn.getBoundingClientRect();
+        pillSpring.targetX = btnRect.left - shellRect.left;
+        pillSpring.targetW = btnRect.width;
+        if (!animate || prefersReducedMotion.matches) {
+          pillSpring.x = pillSpring.targetX;
+          pillSpring.w = pillSpring.targetW;
+          pillSpring.vx = 0;
+          pillSpring.vw = 0;
+          segmentedPill.style.transform = 'translateX(' + pillSpring.x.toFixed(2) + 'px)';
+          segmentedPill.style.width = pillSpring.w.toFixed(2) + 'px';
+        }
+      }
+
+      segTabs.forEach(function (tab, idx) {
+        tab.addEventListener('click', function () {
+          state.activeTab = idx;
+          segTabs.forEach(function (t, i) {
+            t.setAttribute('aria-selected', String(i === idx));
+          });
+          const item = TAB_DATA[idx];
+          segPanelBadge.textContent = item.badge;
+          segPanelTitle.textContent = item.title;
+          segPanelBody.textContent = item.body;
+          updateSegmentedTarget(true);
+        });
+      });
+
+      /* =======================================================================
+         4C. SPRING DEPTH-STACKED NOTIFICATION STACK
+         ======================================================================= */
+      const toastStage = document.getElementById('toastStage');
+      const btnPushToast = document.getElementById('btnPushToast');
+      const btnToggleStack = document.getElementById('btnToggleStack');
+
+      let toastSeq = 1;
+      const toasts = [];
+      const TOAST_SAMPLES = [
+        ['光学高光同步', '全页卡片受光矢量已随旋钮角实时更新。'],
+        ['同心圆角校验', '内嵌容器半径已按 R_in = max(0, R_out - Pad) 派生。'],
+        ['像素遥测绿灯', '0 处碰撞 · 0.0px 同行底线偏差 · 0px 横向溢出。'],
+        ['二阶弹簧就绪', '磁吸卡片支持中途抓取并无缝继承当前速度。']
+      ];
+
+      function pushNotification(title, sub) {
+        const el = document.createElement('div');
+        el.className = 'toast-item';
+        const id = toastSeq++;
+        el.innerHTML =
+          '<div><div class="toast-title">' + title + '</div><div class="toast-sub">' + sub + '</div></div>' +
+          '<button class="toast-close" type="button" aria-label="关闭通知">×</button>';
+        toastStage.appendChild(el);
+
+        const item = {
+          id: id,
+          el: el,
+          y: -24,
+          vy: 0,
+          scale: 0.92,
+          vs: 0,
+          opacity: 0
+        };
+        toasts.unshift(item);
+
+        // Cap visible stack at 4 items
+        while (toasts.length > 4) {
+          const old = toasts.pop();
+          old.el.remove();
+        }
+
+        function dismiss() {
+          const idx = toasts.indexOf(item);
+          if (idx !== -1) {
+            toasts.splice(idx, 1);
+            item.el.remove();
+          }
+        }
+        el.addEventListener('click', dismiss);
+      }
+
+      btnPushToast.addEventListener('click', function () {
+        const sample = TOAST_SAMPLES[(toastSeq - 1) % TOAST_SAMPLES.length];
+        pushNotification(sample[0] + ' #' + toastSeq, sample[1]);
+      });
+
+      btnToggleStack.addEventListener('click', function () {
+        state.stackExpanded = !state.stackExpanded;
+        btnToggleStack.textContent = state.stackExpanded ? '折叠景深栈' : '展开层叠栈';
+      });
+
+      // Seed initial 3 notifications
+      pushNotification('APEX VISUAL 1.0 已启动', '全部 5 颗视觉基因种子与物理引擎在线运行。');
+      pushNotification('双盲安检滤镜就绪', '顶栏可随时开启 4px 眯眼模糊与纯灰度骨架检验。');
+      pushNotification('Zero-CLS 护盾已激活', '16:9 媒体容器已锁定布局并启用 1px 内描边。');
+
+      /* =======================================================================
+         4D. ZERO-CLS SKELETON MORPH & 1PX MEDIA INNER-BORDER SHIELD
+         ======================================================================= */
+      const zeroClsFrame = document.getElementById('zeroClsFrame');
+      const btnMorphSkeleton = document.getElementById('btnMorphSkeleton');
+      const btnInspectShield = document.getElementById('btnInspectShield');
+      let morphTimer = null;
+
+      btnMorphSkeleton.addEventListener('click', function () {
+        if (morphTimer) clearTimeout(morphTimer);
+        zeroClsFrame.classList.add('loading');
+        morphTimer = setTimeout(function () {
+          zeroClsFrame.classList.remove('loading');
+          scheduleAudit();
+        }, 1150);
+      });
+
+      btnInspectShield.addEventListener('click', function () {
+        state.inspectShield = !state.inspectShield;
+        zeroClsFrame.classList.toggle('inspect-shield', state.inspectShield);
+        btnInspectShield.textContent = state.inspectShield ? '取消护盾高亮' : '高亮 1px 内描边护盾';
+      });
+
+      /* =======================================================================
+         5. CINEMA-GRADE SCROLL BEAM & INTERSECTION CHOREOGRAPHY
+         ======================================================================= */
+      const scrollBeam = document.getElementById('scrollBeam');
+      let targetScrollProg = 0;
+      let currentScrollProg = 0;
+
+      function updateScrollTarget() {
+        const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+        targetScrollProg = Math.max(0, Math.min(1, window.scrollY / maxScroll));
+      }
+
+      window.addEventListener('scroll', updateScrollTarget, { passive: true });
+      updateScrollTarget();
+
+      const revealNodes = document.querySelectorAll('.reveal');
+      if ('IntersectionObserver' in window && !prefersReducedMotion.matches) {
+        const io = new IntersectionObserver(function (entries) {
+          entries.forEach(function (entry) {
+            if (entry.isIntersecting) {
+              entry.target.classList.add('is-visible');
+              io.unobserve(entry.target);
+            }
+          });
+        }, { threshold: 0.08 });
+        revealNodes.forEach(function (node) { io.observe(node); });
+      } else {
+        revealNodes.forEach(function (node) { node.classList.add('is-visible'); });
+      }
+
+      /* =======================================================================
+         6. REAL-DEVICE PIXEL TELEMETRY & "花开花谢 1.0" ACCEPTANCE AUDITOR
+         ======================================================================= */
+      const kpiOverlap = document.getElementById('kpiOverlap');
+      const kpiBaseline = document.getElementById('kpiBaseline');
+      const kpiOverflow = document.getElementById('kpiOverflow');
+      const kpiViewport = document.getElementById('kpiViewport');
+      const kpiMotionPref = document.getElementById('kpiMotionPref');
+      const heroAuditVal = document.getElementById('heroAuditVal');
+      const acceptanceText = document.getElementById('acceptanceText');
+      const footerAuditStamp = document.getElementById('footerAuditStamp');
+
+      let auditTimer = null;
+
+      function runPixelTelemetryAudit() {
+        const cards = Array.from(document.querySelectorAll('.telemetry-card'));
+        const rects = cards.map(function (el) { return el.getBoundingClientRect(); });
+
+        // 1. Pairwise overlap collision check (0.5px subpixel tolerance)
+        let collisions = 0;
+        const tol = 0.5;
+        for (let i = 0; i < rects.length; i++) {
+          for (let j = i + 1; j < rects.length; j++) {
+            const a = rects[i];
+            const b = rects[j];
+            const overlapX = Math.min(a.right, b.right) - Math.max(a.left, b.left);
+            const overlapY = Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top);
+            if (overlapX > tol && overlapY > tol) {
+              collisions++;
+            }
+          }
+        }
+
+        // 2. Same-row card baseline deviation check
+        let maxBaselineDiff = 0;
+        const rows = document.querySelectorAll('.telemetry-row');
+        rows.forEach(function (row) {
+          const children = Array.from(row.children).map(function (c) { return c.getBoundingClientRect(); });
+          for (let i = 0; i < children.length; i++) {
+            for (let j = i + 1; j < children.length; j++) {
+              // Only compare siblings sharing the same horizontal row (same top within 2px)
+              if (Math.abs(children[i].top - children[j].top) <= 2) {
+                const diff = Math.abs(children[i].bottom - children[j].bottom);
+                if (diff > maxBaselineDiff) maxBaselineDiff = diff;
+              }
+            }
+          }
+        });
+        if (maxBaselineDiff < 0.05) maxBaselineDiff = 0;
+
+        // 3. Horizontal overflow check
+        const overflowPx = Math.max(0, Math.round(document.documentElement.scrollWidth - document.documentElement.clientWidth));
+
+        // Update UI readouts
+        kpiOverlap.textContent = collisions + ' 处';
+        kpiOverlap.classList.toggle('fail', collisions > 0);
+
+        kpiBaseline.textContent = maxBaselineDiff.toFixed(1) + 'px';
+        kpiBaseline.classList.toggle('fail', maxBaselineDiff > 0.5);
+
+        kpiOverflow.textContent = overflowPx + 'px';
+        kpiOverflow.classList.toggle('fail', overflowPx > 0);
+
+        kpiViewport.textContent = window.innerWidth + ' × ' + window.innerHeight;
+        kpiMotionPref.textContent = 'prefers-reduced-motion: ' + (prefersReducedMotion.matches ? 'reduce' : 'no-preference');
+
+        const allPass = collisions === 0 && maxBaselineDiff <= 0.5 && overflowPx === 0;
+        heroAuditVal.textContent = allPass ? 'PASS · 0 碰撞' : 'CHECK · ' + collisions + ' 碰撞';
+        heroAuditVal.style.color = allPass ? 'var(--ok)' : 'hsl(6, 78%, 56%)';
+        acceptanceText.textContent = allPass
+          ? '「花开花谢 1.0」实时像素验收通过 — 0 碰撞 · ' + maxBaselineDiff.toFixed(1) + 'px 底线偏差 · 0px 横向溢出'
+          : '检测到几何偏差：碰撞 ' + collisions + ' 处 · 底线偏差 ' + maxBaselineDiff.toFixed(1) + 'px · 横向溢出 ' + overflowPx + 'px';
+
+        const now = new Date();
+        footerAuditStamp.textContent = 'LAST AUDIT ' + now.toTimeString().slice(0, 8) + ' · ' + (allPass ? 'ALL GREEN' : 'REVIEW');
+      }
+
+      function scheduleAudit() {
+        if (auditTimer) clearTimeout(auditTimer);
+        auditTimer = setTimeout(runPixelTelemetryAudit, 120);
+      }
+
+      document.getElementById('btnRunAudit').addEventListener('click', function () {
+        runPixelTelemetryAudit();
+        pushNotification('全量像素扫描完成', 'getBoundingClientRect() 实时核验已刷新。');
+      });
+
+      window.addEventListener('resize', function () {
+        resizeOscCanvas();
+        updateSegmentedTarget(false);
+        updateScrollTarget();
+        scheduleAudit();
+      });
+
+      /* =======================================================================
+         7. UNIFIED 60FPS SECOND-ORDER SPRING SIMULATION LOOP
+         ======================================================================= */
+      let lastTime = performance.now();
+
+      function tick(now) {
+        const dt = Math.min(0.032, Math.max(0.004, (now - lastTime) / 1000));
+        lastTime = now;
+
+        const k = state.stiffness;
+        const c = state.damping;
+
+        // A. Magnetic Card 2nd-Order Spring Physics
+        if (!body.dragging) {
+          const ax = -k * body.x - c * body.vx;
+          const ay = -k * body.y - c * body.vy;
+          body.vx += ax * dt;
+          body.vy += ay * dt;
+          body.x += body.vx * dt;
+          body.y += body.vy * dt;
+
+          const speed = Math.hypot(body.vx, body.vy);
+          const dist = Math.hypot(body.x, body.y);
+          if (speed < 0.8 && dist < 0.25) {
+            body.x = 0;
+            body.y = 0;
+            body.vx = 0;
+            body.vy = 0;
+            cardStateLabel.textContent = 'IDLE';
+          } else if (body.x < 0 && Math.abs(body.x) > body.maxOpposite) {
+            body.maxOpposite = Math.abs(body.x);
+          }
+        }
+
+        const tilt = Math.max(-10, Math.min(10, body.vx * 0.008 + body.x * 0.04));
+        magneticCard.style.transform = 'translate3d(' + body.x.toFixed(2) + 'px, ' + body.y.toFixed(2) + 'px, 0) rotate(' + tilt.toFixed(2) + 'deg)';
+
+        // Update tether SVG line
+        const arenaW = springArena.clientWidth || 400;
+        const arenaH = springArena.clientHeight || 290;
+        const svgX = 200 + (body.x / arenaW) * 400;
+        const svgY = 145 + (body.y / arenaH) * 290;
+        tetherLine.setAttribute('x2', svgX.toFixed(1));
+        tetherLine.setAttribute('y2', svgY.toFixed(1));
+
+        const speedMag = Math.hypot(body.vx, body.vy);
+        cardCoords.textContent = 'x: ' + body.x.toFixed(1) + 'px · y: ' + body.y.toFixed(1) + 'px';
+        cardVel.textContent = 'v: ' + Math.round(speedMag) + ' px/s';
+
+        // Oscilloscope update
+        pushOscSample(body.x, body.vx);
+        drawOscilloscope();
+        const overshootPct = body.peakDisp > 5 ? Math.min(99, (body.maxOpposite / body.peakDisp) * 100) : 0;
+        const energy = 0.5 * k * (body.x * body.x + body.y * body.y) * 0.0001 + 0.5 * (body.vx * body.vx + body.vy * body.vy) * 0.0001;
+        oscStats.textContent = '峰值过冲: ' + overshootPct.toFixed(1) + '% · 能量: ' + energy.toFixed(1);
+
+        // B. Precision Industrial Knob Damped Angular Inertia
+        const knobDiff = knobTargetAngle - knobAngle;
+        const knobAcc = (k * 0.65) * knobDiff - (c * 1.05) * knobVel;
+        knobVel += knobAcc * dt;
+        knobAngle += knobVel * dt;
+        if (Math.abs(knobDiff) > 0.04 || Math.abs(knobVel) > 0.08) {
+          renderKnobImmediate();
+        }
+
+        // C. FLIP Segmented Pill 2nd-Order Spring
+        const pxAcc = k * (pillSpring.targetX - pillSpring.x) - c * pillSpring.vx;
+        const pwAcc = k * (pillSpring.targetW - pillSpring.w) - c * pillSpring.vw;
+        pillSpring.vx += pxAcc * dt;
+        pillSpring.vw += pwAcc * dt;
+        pillSpring.x += pillSpring.vx * dt;
+        pillSpring.w += pillSpring.vw * dt;
+        segmentedPill.style.transform = 'translateX(' + pillSpring.x.toFixed(2) + 'px)';
+        segmentedPill.style.width = Math.max(20, pillSpring.w).toFixed(2) + 'px';
+
+        // D. Spring Depth-Stacked Notification Stack
+        toasts.forEach(function (t, idx) {
+          const targetY = state.stackExpanded ? idx * 72 : idx * 14;
+          const targetScale = state.stackExpanded ? 1 : Math.max(0.84, 1 - idx * 0.055);
+          const targetOpacity = state.stackExpanded ? 1 : Math.max(0.38, 1 - idx * 0.22);
+
+          const ay = (k * 0.8) * (targetY - t.y) - (c * 1.1) * t.vy;
+          const as = (k * 0.8) * (targetScale - t.scale) - (c * 1.1) * t.vs;
+          t.vy += ay * dt;
+          t.vs += as * dt;
+          t.y += t.vy * dt;
+          t.scale += t.vs * dt;
+          t.opacity += (targetOpacity - t.opacity) * Math.min(1, dt * 12);
+
+          t.el.style.zIndex = String(20 - idx);
+          t.el.style.opacity = t.opacity.toFixed(3);
+          t.el.style.transform = 'translate3d(0, ' + t.y.toFixed(2) + 'px, 0) scale(' + t.scale.toFixed(3) + ')';
+        });
+
+        // E. Smooth Cinema-Grade Scroll Progress Light Beam
+        if (prefersReducedMotion.matches) {
+          currentScrollProg = targetScrollProg;
+        } else {
+          currentScrollProg += (targetScrollProg - currentScrollProg) * Math.min(1, dt * 14);
+        }
+        scrollBeam.style.transform = 'scaleX(' + currentScrollProg.toFixed(4) + ')';
+
+        requestAnimationFrame(tick);
+      }
+
+      /* =======================================================================
+         INITIALIZATION
+         ======================================================================= */
+      applyVisualDNA();
+      renderKnobImmediate();
+      resizeOscCanvas();
+      updateSegmentedTarget(false);
+      runPixelTelemetryAudit();
+
+      // Trigger a subtle initial spring micro-impulse so oscilloscope comes alive
+      if (!prefersReducedMotion.matches) {
+        body.x = 58;
+        body.vx = 180;
+        body.peakDisp = 58;
+      }
+
+      if (document.fonts && document.fonts.ready) {
+        document.fonts.ready.then(function () {
+          updateSegmentedTarget(false);
+          runPixelTelemetryAudit();
+        });
+      }
+
+      requestAnimationFrame(tick);
+    })();
+  </script>
+</body>
+</html>
